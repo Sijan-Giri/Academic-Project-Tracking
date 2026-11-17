@@ -81,11 +81,11 @@ export const authService = {
         ...userData,
         password: hashedPassword,
         role,
-        studentProfile: role === Role.STUDENT ? {
-          create: { studentId: studentId || `STU${Date.now().toString().slice(-6)}`, phone, batchId: batchId || 'seed-batch-cse' }
+        studentProfile: (role === Role.STUDENT && batchId) ? {
+          create: { studentId: studentId || `STU${Date.now().toString().slice(-6)}`, phone, batchId }
         } : undefined,
-        facultyProfile: (role === Role.FACULTY || role === Role.COORDINATOR || role === Role.PANEL) ? {
-          create: { facultyId: facultyId || `FAC${Date.now().toString().slice(-6)}`, phone, designation: designation || 'Assistant Professor', specialization, departmentId: departmentId || 'seed-dept-cse' }
+        facultyProfile: ((role === Role.FACULTY || role === Role.COORDINATOR || role === Role.PANEL) && departmentId) ? {
+          create: { facultyId: facultyId || `FAC${Date.now().toString().slice(-6)}`, phone, designation: designation || 'Assistant Professor', specialization, departmentId }
         } : undefined
       }
     });
