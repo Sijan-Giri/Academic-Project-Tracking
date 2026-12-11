@@ -5,14 +5,17 @@ import * as z from 'zod';
 import { Plus } from 'lucide-react';
 
 import { useSemesters } from '@/hooks';
-import { PageHeader, DataTable, Button, Badge, Dialog, DialogContent, DialogHeader, DialogTitle, Form, FormControl, FormField, FormItem, FormLabel, Input } from '@/components';
+import { PageHeader, DataTable, Button, Badge, Dialog, DialogContent, DialogHeader, DialogTitle, Form, FormControl, FormField, FormItem, FormLabel, FormMessage, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components';
 
 const semesterSchema = z.object({
   batchId: z.string().min(1, 'Batch is required'),
-  number: z.coerce.number().min(1).max(8),
-  name: z.string().min(2),
-  startDate: z.string(),
-  endDate: z.string(),
+  number: z.coerce.number().int().min(1, 'Min 1').max(8, 'Max 8'),
+  name: z.string().min(2, 'Name is required'),
+  startDate: z.string().min(1, 'Start date is required'),
+  endDate: z.string().min(1, 'End date is required'),
+}).refine((data) => new Date(data.endDate) > new Date(data.startDate), {
+  message: 'End date must be after start date',
+  path: ['endDate'],
 });
 
 type SemesterFormValues = z.infer<typeof semesterSchema>;
@@ -22,6 +25,7 @@ export default function SemestersPage() {
 
   const {
     semesters,
+    batches,
     isLoading,
     createSemester,
     setCurrentSemester,
@@ -83,7 +87,7 @@ export default function SemestersPage() {
         title="Semesters"
         subtitle="Manage academic semesters"
         actions={
-          <Button onClick={() => setCreateOpen(true)} className="btn-primary">
+          <Button onClick={() => { form.reset(); setCreateOpen(true); }} className="btn-primary">
             <Plus className="w-4 h-4 mr-2" /> Add Semester
           </Button>
         }
@@ -97,18 +101,60 @@ export default function SemestersPage() {
           <DialogHeader><DialogTitle>Add Semester</DialogTitle></DialogHeader>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(handleCreate)} className="space-y-4">
-              <FormField control={form.control} name="name" render={({ field }) => (
-                <FormItem><FormLabel>Name</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>
+              <FormField control={form.control} name="batchId" render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Batch</FormLabel>
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <FormControl>
+                      <SelectTrigger className="bg-card border-border">
+                        <SelectValue placeholder="Select Batch" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent className="bg-card border-border">
+                      {batches.length === 0 ? (
+                        <SelectItem value="__empty" disabled>No batches found</SelectItem>
+                      ) : (
+                        batches.map((b) => (
+                          <SelectItem key={b.id} value={b.id}>
+                            {b.name}
+                          </SelectItem>
+                        ))
+                      )}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
               )} />
-              <FormField control={form.control} name="number" render={({ field }) => (
-                <FormItem><FormLabel>Semester Number</FormLabel><FormControl><Input type="number" {...field} /></FormControl></FormItem>
-              )} />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FormField control={form.control} name="name" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Name</FormLabel>
+                    <FormControl><Input placeholder="e.g. Semester 1" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <FormField control={form.control} name="number" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Semester Number</FormLabel>
+                    <FormControl><Input type="number" min={1} max={8} {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+              </div>
               <div className="grid grid-cols-2 gap-4">
                 <FormField control={form.control} name="startDate" render={({ field }) => (
-                  <FormItem><FormLabel>Start Date</FormLabel><FormControl><Input type="date" {...field} /></FormControl></FormItem>
+                  <FormItem>
+                    <FormLabel>Start Date</FormLabel>
+                    <FormControl><Input type="date" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
                 )} />
                 <FormField control={form.control} name="endDate" render={({ field }) => (
-                  <FormItem><FormLabel>End Date</FormLabel><FormControl><Input type="date" {...field} /></FormControl></FormItem>
+                  <FormItem>
+                    <FormLabel>End Date</FormLabel>
+                    <FormControl><Input type="date" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
                 )} />
               </div>
               <div className="flex justify-end gap-3 pt-4">

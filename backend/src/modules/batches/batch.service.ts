@@ -1,4 +1,5 @@
 import prisma from '../../config/database';
+import { ConflictError } from '../../shared/errors';
 
 export const getBatches = async (departmentId?: string) => {
   return prisma.batch.findMany({
@@ -26,6 +27,25 @@ export const getBatchById = async (id: string) => {
 };
 
 export const createBatch = async (data: any) => {
+  const existing = await prisma.batch.findUnique({
+    where: {
+      departmentId_academicYearId: {
+        departmentId: data.departmentId,
+        academicYearId: data.academicYearId,
+      },
+    },
+  });
+
+  if (existing) {
+    if (existing.isActive) {
+      throw new ConflictError('An active batch for this department and academic year already exists');
+    }
+    return prisma.batch.update({
+      where: { id: existing.id },
+      data: { ...data, isActive: true },
+    });
+  }
+
   return prisma.batch.create({ data });
 };
 

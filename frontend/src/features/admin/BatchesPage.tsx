@@ -5,7 +5,7 @@ import * as z from 'zod';
 import { Plus, Trash2 } from 'lucide-react';
 
 import { useBatches } from '@/hooks';
-import { PageHeader, DataTable, ConfirmDialog, Button, Badge, Dialog, DialogContent, DialogHeader, DialogTitle, Form, FormControl, FormField, FormItem, FormLabel, FormMessage, Input } from '@/components';
+import { PageHeader, DataTable, ConfirmDialog, Button, Badge, Dialog, DialogContent, DialogHeader, DialogTitle, Form, FormControl, FormField, FormItem, FormLabel, FormMessage, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components';
 
 const batchSchema = z.object({
   name: z.string().min(2, 'Name is required'),
@@ -21,6 +21,8 @@ export default function BatchesPage() {
 
   const {
     batches,
+    departments,
+    academicYears,
     isLoading,
     createBatch,
     deleteBatch,
@@ -80,7 +82,7 @@ export default function BatchesPage() {
         title="Batches"
         subtitle="Manage student batches"
         actions={
-          <Button onClick={() => setCreateOpen(true)} className="btn-primary">
+          <Button onClick={() => { form.reset(); setCreateOpen(true); }} className="btn-primary">
             <Plus className="w-4 h-4 mr-2" /> Add Batch
           </Button>
         }
@@ -101,6 +103,56 @@ export default function BatchesPage() {
                   <FormMessage />
                 </FormItem>
               )} />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FormField control={form.control} name="departmentId" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Department</FormLabel>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger className="bg-card border-border">
+                          <SelectValue placeholder="Select Department" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent className="bg-card border-border">
+                        {departments.length === 0 ? (
+                          <SelectItem value="__empty" disabled>No departments found</SelectItem>
+                        ) : (
+                          departments.map((d) => (
+                            <SelectItem key={d.id} value={d.id}>
+                              {d.name} ({d.code})
+                            </SelectItem>
+                          ))
+                        )}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <FormField control={form.control} name="academicYearId" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Academic Year</FormLabel>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger className="bg-card border-border">
+                          <SelectValue placeholder="Select Academic Year" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent className="bg-card border-border">
+                        {academicYears.length === 0 ? (
+                          <SelectItem value="__empty" disabled>No academic years found</SelectItem>
+                        ) : (
+                          academicYears.map((y) => (
+                            <SelectItem key={y.id} value={y.id}>
+                              {y.label}
+                            </SelectItem>
+                          ))
+                        )}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+              </div>
               <div className="flex justify-end gap-3 pt-4">
                 <Button type="button" variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>
                 <Button type="submit" isLoading={isSubmitting} loadingText="Creating Batch..." className="btn-primary">Create Batch</Button>
@@ -116,6 +168,9 @@ export default function BatchesPage() {
         title="Delete Batch"
         description={`Are you sure you want to delete batch "${deleteItem?.name}"?`}
         onConfirm={handleDelete}
+        confirmText="Delete"
+        loadingLabel="Deleting..."
+        isLoading={isSubmitting}
         variant="danger"
       />
     </div>

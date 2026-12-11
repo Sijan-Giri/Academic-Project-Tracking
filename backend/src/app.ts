@@ -79,7 +79,9 @@ const REFERENCE_DATA_ROUTES = [
 ];
 app.use((req, res, next) => {
   if (req.method === 'GET' && REFERENCE_DATA_ROUTES.some(r => req.path.startsWith(r))) {
-    res.set('Cache-Control', 'private, max-age=300, stale-while-revalidate=60');
+    // `no-cache` = browser must revalidate (ETag -> cheap 304) so newly added /
+    // deleted records show up immediately after a mutation.
+    res.set('Cache-Control', 'private, no-cache');
   }
   next();
 });

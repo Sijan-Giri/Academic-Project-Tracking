@@ -196,6 +196,8 @@ export default function DepartmentsPage() {
         description={`Are you sure you want to delete ${deleteItem?.name}? This action cannot be undone.`}
         onConfirm={handleDelete}
         confirmText="Delete"
+        loadingLabel="Deleting..."
+        isLoading={isSubmitting}
         variant="danger"
       />
     </div>
