@@ -67,15 +67,15 @@ const wrap = (component: React.ReactNode, skeleton: React.ReactNode = <PageSkele
 export const router = createBrowserRouter([
   {
     path: '/login',
-    element: <AuthLayout><LoginPage /></AuthLayout>,
+    element: <AuthLayout>{wrap(<LoginPage />, <FormSkeleton />)}</AuthLayout>,
   },
   {
     path: '/register',
-    element: <AuthLayout><RegisterPage /></AuthLayout>,
+    element: <AuthLayout>{wrap(<RegisterPage />, <FormSkeleton />)}</AuthLayout>,
   },
   {
     path: '/signup',
-    element: <AuthLayout><RegisterPage /></AuthLayout>,
+    element: <AuthLayout>{wrap(<RegisterPage />, <FormSkeleton />)}</AuthLayout>,
   },
   {
     element: <RoleGuard />,
