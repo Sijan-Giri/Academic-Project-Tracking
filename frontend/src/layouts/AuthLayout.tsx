@@ -1,11 +1,29 @@
-import { ReactNode } from 'react';
+import { ReactNode, useLayoutEffect } from 'react';
 import { GraduationCap } from 'lucide-react';
+import { useThemeStore } from '@/store/theme.store';
 
 interface AuthLayoutProps { children: ReactNode; }
 
 export default function AuthLayout({ children }: AuthLayoutProps) {
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('dark');
+    root.classList.remove('light');
+
+    return () => {
+      const savedTheme = useThemeStore.getState().theme;
+      if (savedTheme === 'light') {
+        root.classList.add('light');
+        root.classList.remove('dark');
+      } else {
+        root.classList.add('dark');
+        root.classList.remove('light');
+      }
+    };
+  }, []);
+
   return (
-    <div className="flex min-h-screen surface-dark font-sans selection:bg-indigo-500/30 selection:text-indigo-200">
+    <div className="dark flex min-h-screen surface-dark font-sans selection:bg-indigo-500/30 selection:text-indigo-200">
       {/* Left Hero Column featuring UI Dashboard Mockup Image */}
       <div className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-gradient-to-br from-indigo-950 via-slate-950 to-indigo-900 p-12 text-white lg:flex border-r border-white/10">
         
