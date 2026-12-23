@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
 import { Plus, Upload, Search, Power, PowerOff, Trash2, Download } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
@@ -9,24 +8,11 @@ import toast from 'react-hot-toast';
 import { useUsers } from '@/hooks';
 import { useAuthStore } from '@/store';
 import { bulkImportStudents, bulkImportFaculty } from '@/api';
+import { adminUserFormSchema } from '@/lib';
+import { downloadSampleCsv } from '@/utils';
 import { PageHeader, DataTable, ConfirmDialog, Button, Badge, Dialog, DialogContent, DialogHeader, DialogTitle, Form, FormControl, FormField, FormItem, FormLabel, FormMessage, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Tabs, TabsList, TabsTrigger, TabsContent } from '@/components';
 import { ROLE_OPTIONS } from '@/constants';
-
-const userSchema = z.object({
-  name: z.string().min(2, 'Name is required'),
-  email: z.string().email('Invalid email'),
-  password: z.string().optional().refine((v) => !v || v.length >= 6, 'Password must be at least 6 characters'),
-  role: z.enum(['ADMIN', 'COORDINATOR', 'FACULTY', 'PANEL', 'STUDENT']),
-  studentId: z.string().optional(),
-  batchId: z.string().optional(),
-  semesterId: z.string().optional(),
-  facultyId: z.string().optional(),
-  departmentId: z.string().optional(),
-  designation: z.string().optional(),
-  specialization: z.string().optional(),
-});
-
-type UserFormValues = z.infer<typeof userSchema>;
+import type { BulkImportSummary, UserFormValues } from '@/types';
 
 export default function UsersPage() {
   const [search, setSearch] = useState('');
@@ -37,7 +23,7 @@ export default function UsersPage() {
   const [importTargetId, setImportTargetId] = useState('');
   const [importFile, setImportFile] = useState<File | null>(null);
   const [isImporting, setIsImporting] = useState(false);
-  const [importSummary, setImportSummary] = useState<{ successCount: number; errors: string[] } | null>(null);
+  const [importSummary, setImportSummary] = useState<BulkImportSummary | null>(null);
   const [deleteItem, setDeleteItem] = useState<any>(null);
   const currentUser = useAuthStore((s) => s.user);
   const queryClient = useQueryClient();
@@ -54,7 +40,7 @@ export default function UsersPage() {
   } = useUsers({ role: roleFilter === 'ALL' ? undefined : roleFilter, search });
 
   const form = useForm<UserFormValues>({
-    resolver: zodResolver(userSchema),
+    resolver: zodResolver(adminUserFormSchema),
     defaultValues: {
       name: '',
       email: '',
@@ -84,22 +70,6 @@ export default function UsersPage() {
       await deleteUser(deleteItem.id);
       setDeleteItem(null);
     } catch (_) {}
-  };
-
-  const downloadSampleCsv = (kind: 'students' | 'faculty') => {
-    const csv =
-      kind === 'students'
-        ? 'name,email,studentId\nAarav Sharma,aarav@college.edu.np,CS2026001\nPriya Thapa,priya@college.edu.np,CS2026002\n'
-        : 'name,email,facultyId,designation,specialization\nDr. Ramesh Adhikari,ramesh@college.edu.np,FAC101,Associate Professor,AI & ML\n';
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `apts-sample-${kind}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
   };
 
   const handleBulkImport = async (e: React.FormEvent) => {

@@ -96,3 +96,72 @@ export const NOTIFICATION_TYPE_FILTERS = [
   { label: 'Announcements', value: 'ANNOUNCEMENT' },
   { label: 'General Notifications', value: 'GENERAL' },
 ] as const;
+
+export const PROJECT_STATUS_OPTIONS = [
+  'DRAFT',
+  'ABSTRACT_SUBMITTED',
+  'ABSTRACT_APPROVED',
+  'ABSTRACT_REJECTED',
+  'IN_PROGRESS',
+  'UNDER_REVIEW',
+  'COMPLETED',
+  'CANCELLED',
+] as const;
+
+export const ABSTRACT_REVIEW_STATUSES: readonly string[] = [
+  'ABSTRACT_APPROVED',
+  'ABSTRACT_REJECTED',
+  'REVISION_NEEDED',
+];
+
+export const STAGE_TYPE_CLASSES: Record<string, string> = {
+  ABSTRACT_REVIEW: 'bg-brand-subtle text-brand border-brand',
+  REVIEW_1: 'bg-brand-subtle text-brand border-brand',
+  REVIEW_2: 'bg-brand-subtle text-brand border-brand',
+  REVIEW_3: 'bg-brand-subtle text-brand border-brand',
+  PRE_SUBMISSION: 'bg-brand-subtle text-brand border-brand',
+  FINAL_SUBMISSION: 'bg-brand-subtle text-brand border-brand',
+};
+
+export const PROJECT_STAGE_ITEMS = [
+  { id: 'DRAFT', name: 'Draft Proposal' },
+  { id: 'ABSTRACT_SUBMITTED', name: 'Abstract Submitted' },
+  { id: 'ABSTRACT_APPROVED', name: 'Abstract Approved' },
+  { id: 'IN_PROGRESS', name: 'In Progress' },
+  { id: 'UNDER_REVIEW', name: 'Under Review' },
+  { id: 'COMPLETED', name: 'Completed' },
+] as const;
+
+export const SPINNER_SIZE_MAP = {
+  sm: 'w-4 h-4',
+  md: 'w-6 h-6',
+  lg: 'w-8 h-8',
+  xl: 'w-12 h-12',
+} as const;
+
+export const SKELETON_LINE_WIDTHS = [
+  'w-full',
+  'w-[88%]',
+  'w-[94%]',
+  'w-[72%]',
+  'w-[60%]',
+] as const;
+
+export const DEFAULT_SYSTEM_SETTINGS = {
+  max_team_size: 4,
+  min_team_size: 2,
+  abstract_max_words: 500,
+  plagiarism_threshold: 15,
+} as const;
+
+export const SOCKET_TOAST_STYLE = {
+  background: '#1e1e2e',
+  color: '#cdd6f4',
+  border: '1px solid rgba(99,102,241,0.3)',
+} as const;
+
+export const SOCKET_ANNOUNCEMENT_TOAST_STYLE = {
+  background: '#1e1e2e',
+  color: '#cdd6f4',
+  border: '1px solid rgba(139,92,246,0.3)',
+} as const;

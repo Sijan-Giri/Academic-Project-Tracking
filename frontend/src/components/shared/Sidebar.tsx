@@ -4,12 +4,10 @@ import { useAuthStore } from '@/store';
 import { cn } from '@/lib';
 import { Button } from '@/components/ui';
 import { NAV_ITEMS } from '@/constants';
-import type { Role } from '@/types';
+import type { Role, SidebarProps } from '@/types';
 import { useSidebar } from '@/layouts/DashboardLayout';
 import { logout as logoutApi } from '@/api';
 import { useUnreadChatCount, useNotifications } from '@/hooks';
-
-interface SidebarProps { className?: string; }
 
 export default function Sidebar({ className }: SidebarProps) {
   const { user, clearAuth } = useAuthStore();

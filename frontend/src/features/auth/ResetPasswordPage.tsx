@@ -2,24 +2,13 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import toast from 'react-hot-toast';
 import { Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { Button, Input, Label } from '@/components';
 import { resetPassword } from '@/api';
 import { ROUTES } from '@/constants';
-
-const schema = z
-  .object({
-    newPassword: z.string().min(6, 'Password must be at least 6 characters'),
-    confirmPassword: z.string().min(6, 'Please confirm your password'),
-  })
-  .refine((d) => d.newPassword === d.confirmPassword, {
-    message: 'Passwords do not match',
-    path: ['confirmPassword'],
-  });
-
-type FormValues = z.infer<typeof schema>;
+import { resetPasswordFormSchema } from '@/lib';
+import type { ResetPasswordFormValues } from '@/types';
 
 export default function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
@@ -28,11 +17,11 @@ export default function ResetPasswordPage() {
   const [isPending, setIsPending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  const { register, handleSubmit, formState: { errors } } = useForm<FormValues>({
-    resolver: zodResolver(schema),
+  const { register, handleSubmit, formState: { errors } } = useForm<ResetPasswordFormValues>({
+    resolver: zodResolver(resetPasswordFormSchema),
   });
 
-  const onSubmit = async (values: FormValues) => {
+  const onSubmit = async (values: ResetPasswordFormValues) => {
     if (!token) {
       toast.error('Reset token is missing from the link.');
       return;

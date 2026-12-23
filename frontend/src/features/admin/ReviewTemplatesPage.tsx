@@ -1,23 +1,13 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
 import { Plus, Edit, Trash2, CheckCircle, XCircle } from 'lucide-react';
 
 import { useReviewTemplates, useDepartments } from '@/hooks';
+import { reviewTemplateFormSchema } from '@/lib';
 import { PageHeader, DataTable, ConfirmDialog, Button, Badge, Dialog, DialogContent, DialogHeader, DialogTitle, Form, FormControl, FormField, FormItem, FormLabel, FormMessage, Input, Textarea, Switch, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components';
 import { REVIEW_STAGE_TYPES } from '@/constants';
-
-const templateSchema = z.object({
-  name: z.string().min(2, 'Name is required'),
-  type: z.enum(['ABSTRACT_REVIEW', 'REVIEW_1', 'REVIEW_2', 'REVIEW_3', 'PRE_SUBMISSION', 'FINAL_SUBMISSION']),
-  description: z.string().optional(),
-  order: z.coerce.number().min(1),
-  isDefault: z.boolean().default(false),
-  departmentId: z.string().optional().nullable(),
-});
-
-type TemplateFormValues = z.infer<typeof templateSchema>;
+import type { TemplateFormValues } from '@/types';
 
 export default function ReviewTemplatesPage() {
   const [createOpen, setCreateOpen] = useState(false);
@@ -60,7 +50,7 @@ export default function ReviewTemplatesPage() {
   };
 
   const form = useForm<TemplateFormValues>({
-    resolver: zodResolver(templateSchema),
+    resolver: zodResolver(reviewTemplateFormSchema),
     defaultValues: { name: '', type: 'REVIEW_1', description: '', order: 1, isDefault: false, departmentId: null },
   });
 

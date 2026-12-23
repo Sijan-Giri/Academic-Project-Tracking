@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { getSocket } from '@/lib';
-import { cn } from '@/lib';
+import { getSocket, cn } from '@/lib';
+import type { SocketStatusProps } from '@/types';
 
-export default function SocketStatus({ className }: { className?: string }) {
+export default function SocketStatus({ className }: SocketStatusProps) {
   const [connected, setConnected] = useState(false);
 
   useEffect(() => {

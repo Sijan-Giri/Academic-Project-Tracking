@@ -9,8 +9,7 @@ import { cn } from '@/lib';
 import { ROUTES } from '@/constants';
 import { getPageTitle } from '@/utils';
 import { logout as logoutApi } from '@/api';
-
-interface HeaderProps { className?: string; }
+import type { HeaderProps } from '@/types';
 
 export default function Header({ className }: HeaderProps) {
   const { toggle } = useSidebar();

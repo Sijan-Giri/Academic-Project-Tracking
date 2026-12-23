@@ -1,6 +1,7 @@
 import { Skeleton, SkeletonBadge, SkeletonCircle } from '@/components/ui';
+import type { NotificationDropdownSkeletonProps } from '@/types';
 
-export function NotificationDropdownSkeleton({ count = 4 }: { count?: number }) {
+export function NotificationDropdownSkeleton({ count = 4 }: NotificationDropdownSkeletonProps) {
   return (
     <div className="p-4 space-y-4 divide-y divide-border">
       {Array.from({ length: count }).map((_, i) => (

@@ -4,9 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Button, StatsCard, DashboardSkeleton, Progress } from '@/components';
 import { useTheme, useAdminDashboardData, useBatches, useSemesters } from '@/hooks';
 import { getChartTooltipStyle, getAxisStroke, getChartCursorFill, formatDate } from '@/utils';
-import { ROUTES } from '@/constants';
-
-const PIE_COLORS = ['#6366f1', '#8b5cf6', '#ec4899', '#f43f5e', '#f97316'];
+import { ADMIN_PIE_COLORS, ROUTES } from '@/constants';
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
@@ -157,7 +155,7 @@ export default function AdminDashboard() {
               <PieChart>
                 <Pie data={roleChartData} cx="50%" cy="50%" innerRadius={55} outerRadius={90} paddingAngle={4} dataKey="value">
                   {roleChartData.map((_, index) => (
-                    <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
+                    <Cell key={`cell-${index}`} fill={ADMIN_PIE_COLORS[index % ADMIN_PIE_COLORS.length]} />
                   ))}
                 </Pie>
                 <Tooltip contentStyle={getChartTooltipStyle(isDark)} />

@@ -1,22 +1,8 @@
-import React from 'react';
 import { Button, Dialog, DialogContent } from '@/components/ui';
-
 import { AlertTriangle, Trash2 } from 'lucide-react';
 import { cn } from '@/lib';
-
-interface ConfirmDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onConfirm: () => void;
-  title: string;
-  description: string;
-  confirmLabel?: string;
-  confirmText?: string;
-  loadingLabel?: string;
-  isLoading?: boolean;
-  variant?: 'default' | 'danger';
-  children?: React.ReactNode;
-}
+import { getConfirmLoadingLabel } from '@/utils';
+import type { ConfirmDialogProps } from '@/types';
 
 export default function ConfirmDialog({
   open,
@@ -33,12 +19,7 @@ export default function ConfirmDialog({
 }: ConfirmDialogProps) {
   const label = confirmLabel || confirmText || 'Confirm';
   const isDanger = variant === 'danger';
-
-  const activeLabel = loadingLabel || (() => {
-    const firstWord = label.split(' ')[0];
-    const rest = label.split(' ').slice(1).join(' ');
-    return `${firstWord}ing${rest ? ' ' + rest : ''}...`;
-  })();
+  const activeLabel = getConfirmLoadingLabel(label, loadingLabel);
 
   return (
     <Dialog open={open} onOpenChange={isLoading ? undefined : onOpenChange}>

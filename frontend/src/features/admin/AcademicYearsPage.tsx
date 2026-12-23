@@ -1,23 +1,12 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
 import { Plus, Edit, Trash2 } from 'lucide-react';
 
 import { useAcademicYears } from '@/hooks';
+import { academicYearFormSchema } from '@/lib';
 import { PageHeader, DataTable, ConfirmDialog, Button, Badge, Dialog, DialogContent, DialogHeader, DialogTitle, Form, FormControl, FormField, FormItem, FormLabel, FormMessage, Input, Switch } from '@/components';
-import type { AcademicYear } from '@/types';
-
-const academicYearSchema = z.object({
-  startYear: z.coerce.number().int().min(2000).max(2100),
-  endYear: z.coerce.number().int().min(2000).max(2100),
-  isActive: z.boolean().default(true),
-}).refine(data => data.endYear > data.startYear, {
-  message: "End year must be after start year",
-  path: ["endYear"],
-});
-
-type AcademicYearFormValues = z.infer<typeof academicYearSchema>;
+import type { AcademicYear, AcademicYearFormValues } from '@/types';
 
 export default function AcademicYearsPage() {
   const [createOpen, setCreateOpen] = useState(false);
@@ -34,7 +23,7 @@ export default function AcademicYearsPage() {
   } = useAcademicYears();
 
   const form = useForm<AcademicYearFormValues>({
-    resolver: zodResolver(academicYearSchema),
+    resolver: zodResolver(academicYearFormSchema),
     defaultValues: { startYear: new Date().getFullYear(), endYear: new Date().getFullYear() + 4, isActive: true },
   });
 

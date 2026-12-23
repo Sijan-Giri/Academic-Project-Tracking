@@ -1,4 +1,3 @@
-import React from 'react';
 import {
   Dialog,
   DialogContent,
@@ -9,26 +8,9 @@ import {
 } from '@/components/ui';
 import { cn } from '@/lib';
 import { Loader2 } from 'lucide-react';
+import type { IBaseModal } from '@/types';
 
-export interface IBaseModal {
-  isOpen: boolean;
-  title?: string;
-  setIsOpen: (open: boolean) => void;
-  disableOutsideClick?: boolean;
-  className?: string;
-  children?: React.ReactNode;
-  variant?: 'primary' | 'destructive';
-  onConfirm?: () => void;
-  onCancel?: () => void;
-  proceedText?: string;
-  cancelText?: string;
-  isLoading?: boolean;
-  isDisabled?: boolean;
-  description?: string;
-  viewOnly?: boolean;
-  footerLeftContent?: React.ReactNode;
-  showModalFooter?: boolean;
-}
+export type { IBaseModal };
 
 export default function BaseModal({
   isOpen,

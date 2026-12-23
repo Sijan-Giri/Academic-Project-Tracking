@@ -1,36 +1,8 @@
 
-import React from 'react';
-import { type LucideIcon } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui';
-
 import { cn } from '@/lib';
-
-interface StatsCardProps {
-  
-  label?: string;
-  
-  title?: string;
-  
-  value: React.ReactNode;
-  
-  subtitle?: string;
-  
-  trend?: 'up' | 'down';
-  
-  trendLabel?: string;
-  
-  icon?: LucideIcon | React.ReactNode;
-  className?: string;
-}
-
-function renderIcon(iconItem: unknown) {
-  if (!iconItem) return null;
-  if (React.isValidElement(iconItem)) {
-    return iconItem;
-  }
-  const IconComp = iconItem as React.ComponentType<{ className?: string }>;
-  return <IconComp className="h-4 w-4 text-brand" />;
-}
+import { renderStatsIcon } from '@/utils';
+import type { StatsCardProps } from '@/types';
 
 export default function StatsCard({
   label,
@@ -46,7 +18,7 @@ export default function StatsCard({
 
   const iconContent = icon ? (
     <div className="w-7 h-7 rounded-md bg-secondary border border-border flex items-center justify-center shrink-0">
-      {renderIcon(icon)}
+      {renderStatsIcon(icon)}
     </div>
   ) : null;
 

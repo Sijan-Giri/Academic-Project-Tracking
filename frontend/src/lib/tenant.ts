@@ -1,5 +1,4 @@
-const RESERVED_SUBDOMAINS = new Set(['www', 'api', 'app', 'admin', 'localhost']);
-const STORAGE_KEY = 'apts-institution-slug';
+import { RESERVED_SUBDOMAINS, TENANT_STORAGE_KEY } from '@/constants/saas';
 
 export function getSubdomainFromLocation(): string | null {
   if (typeof window === 'undefined') return null;
@@ -27,14 +26,14 @@ export function getActiveInstitutionSlug(): string | null {
   const fromHost = getSubdomainFromLocation();
   if (fromHost) return fromHost;
   if (typeof window === 'undefined') return null;
-  return localStorage.getItem(STORAGE_KEY) || null;
+  return localStorage.getItem(TENANT_STORAGE_KEY) || null;
 }
 
 export function setActiveInstitutionSlug(slug: string | null): void {
   if (typeof window === 'undefined') return;
   if (slug && slug !== 'default') {
-    localStorage.setItem(STORAGE_KEY, slug);
+    localStorage.setItem(TENANT_STORAGE_KEY, slug);
   } else {
-    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(TENANT_STORAGE_KEY);
   }
 }

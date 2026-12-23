@@ -2,17 +2,9 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FileText, CheckCircle2, Clock, ExternalLink, ShieldAlert, GraduationCap, ChevronRight, UserCheck, FolderGit2, Crown, FileCode2, Github, AlertTriangle, FolderPlus } from 'lucide-react';
 import { Button, StatusBadge, PageHeader, ProjectDetailSkeleton } from '@/components';
+import { PROJECT_LIFECYCLE_STAGE_MAP, PROJECT_STAGE_ITEMS } from '@/constants';
 import { cn } from '@/lib';
 import { useMyProjects } from '@/hooks';
-
-const STAGES = [
-  { id: 'DRAFT', name: 'Draft Proposal' },
-  { id: 'ABSTRACT_SUBMITTED', name: 'Abstract Submitted' },
-  { id: 'ABSTRACT_APPROVED', name: 'Abstract Approved' },
-  { id: 'IN_PROGRESS', name: 'In Progress' },
-  { id: 'UNDER_REVIEW', name: 'Under Review' },
-  { id: 'COMPLETED', name: 'Completed' },
-];
 
 export default function MyProjectPage() {
   const navigate = useNavigate();
@@ -55,15 +47,7 @@ export default function MyProjectPage() {
   const guide = guideAssignment?.facultyProfile;
   const guideUser = guide?.user;
 
-  const statusToStageMap: Record<string, number> = {
-    DRAFT: 0,
-    ABSTRACT_SUBMITTED: 1,
-    ABSTRACT_APPROVED: 2,
-    IN_PROGRESS: 3,
-    UNDER_REVIEW: 4,
-    COMPLETED: 5,
-  };
-  const currentStageIndex = statusToStageMap[project.status] ?? 0;
+  const currentStageIndex = PROJECT_LIFECYCLE_STAGE_MAP[project.status] ?? 0;
 
   return (
     <div className="space-y-6">
@@ -297,7 +281,7 @@ export default function MyProjectPage() {
       <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
         <h3 className="text-base font-semibold text-foreground mb-4">Evaluation Stage Progress</h3>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          {STAGES.map((stg, idx) => {
+          {PROJECT_STAGE_ITEMS.map((stg, idx) => {
             const isPassed = idx < currentStageIndex;
             const isCurrent = idx === currentStageIndex;
             return (

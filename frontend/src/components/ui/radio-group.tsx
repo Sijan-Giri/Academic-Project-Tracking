@@ -1,23 +1,11 @@
 import * as React from 'react';
 import { Circle } from 'lucide-react';
 import { cn } from '@/lib';
+import type { RadioGroupContextValue, RadioGroupItemProps, RadioGroupProps } from '@/types';
 
-interface RadioGroupContextValue {
-  value?: string;
-  onValueChange?: (value: string) => void;
-  name?: string;
-  disabled?: boolean;
-}
+export type { RadioGroupItemProps, RadioGroupProps };
 
 const RadioGroupContext = React.createContext<RadioGroupContextValue>({});
-
-export interface RadioGroupProps extends React.HTMLAttributes<HTMLDivElement> {
-  value?: string;
-  defaultValue?: string;
-  onValueChange?: (value: string) => void;
-  name?: string;
-  disabled?: boolean;
-}
 
 const RadioGroup = React.forwardRef<HTMLDivElement, RadioGroupProps>(
   ({ className, value: valueProp, defaultValue, onValueChange, name, disabled, children, ...props }, ref) => {
@@ -49,10 +37,6 @@ const RadioGroup = React.forwardRef<HTMLDivElement, RadioGroupProps>(
   }
 );
 RadioGroup.displayName = 'RadioGroup';
-
-export interface RadioGroupItemProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  value: string;
-}
 
 const RadioGroupItem = React.forwardRef<HTMLButtonElement, RadioGroupItemProps>(
   ({ className, value, disabled: itemDisabled, onClick, ...props }, ref) => {

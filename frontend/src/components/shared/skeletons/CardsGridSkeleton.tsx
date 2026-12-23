@@ -1,8 +1,9 @@
 import { Card, Skeleton, SkeletonBadge, SkeletonBlock, SkeletonText } from '@/components/ui';
+import type { CardsGridSkeletonProps } from '@/types';
 
 import { PageHeaderSkeleton } from './PageHeaderSkeleton';
 
-export function CardsGridSkeleton({ cards = 6 }: { cards?: number }) {
+export function CardsGridSkeleton({ cards = 6 }: CardsGridSkeletonProps) {
   return (
     <div className="space-y-6 transition-opacity duration-200 animate-in fade-in-50">
       <PageHeaderSkeleton />

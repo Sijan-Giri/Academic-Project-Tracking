@@ -1,22 +1,7 @@
 import * as React from 'react';
-import { cva, type VariantProps } from 'class-variance-authority';
+import type { VariantProps } from 'class-variance-authority';
+import { alertVariants } from '@/constants';
 import { cn } from '@/lib';
-
-const alertVariants = cva(
-  'relative w-full rounded-lg border p-4 [&>svg~*]:pl-7 [&>svg+div]:translate-y-[-3px] [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-4 [&>svg]:text-foreground',
-  {
-    variants: {
-      variant: {
-        default: 'bg-white/5 border-border text-foreground',
-        destructive: 'border-red-500/50 bg-red-500/10 text-danger dark:border-red-500 [&>svg]:text-danger',
-        warning: 'border-yellow-500/50 bg-yellow-500/10 text-yellow-400 [&>svg]:text-yellow-400',
-        success: 'border-emerald-500/50 bg-emerald-500/10 text-emerald-400 [&>svg]:text-emerald-400',
-        info: 'border-indigo-500/50 bg-indigo-500/10 text-brand [&>svg]:text-brand',
-      },
-    },
-    defaultVariants: { variant: 'default' },
-  }
-);
 
 const Alert = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement> & VariantProps<typeof alertVariants>>(
   ({ className, variant, ...props }, ref) => (

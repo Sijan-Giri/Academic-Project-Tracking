@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import {
   GraduationCap,
   Building2,
@@ -19,66 +18,15 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { Button, Input, Label } from '@/components';
-import { ROUTES } from '@/constants';
+import { FALLBACK_PLANS, ONBOARDING_STEPS, ROUTES } from '@/constants';
+import { onboardingWizardSchema } from '@/lib';
+import { parsePlanTierParam, slugify } from '@/utils';
 import { usePlans, useRegisterInstitution } from '@/hooks';
-import type { PlanDefinition, PlanTier } from '@/types';
-
-const RESERVED_SLUGS = new Set(['www', 'api', 'app', 'admin', 'default', 'localhost', 'support', 'billing']);
-const DOMAIN_REGEX = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/i;
-
-const wizardSchema = z.object({
-  institutionName: z.string().trim().min(2, 'Institution name must be at least 2 characters'),
-  slug: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .min(2, 'Subdomain must be at least 2 characters')
-    .max(40, 'Subdomain must be at most 40 characters')
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers, and hyphens only')
-    .refine((val) => !RESERVED_SLUGS.has(val), 'This subdomain is reserved'),
-  customDomain: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .refine((val) => val === '' || DOMAIN_REGEX.test(val), 'Enter a valid domain like projects.college.edu.np')
-    .optional(),
-  contactEmail: z.string().trim().email('Invalid contact email').optional().or(z.literal('')),
-  plan: z.enum(['FREE', 'BASIC', 'PRO', 'ENTERPRISE']).default('FREE'),
-  adminName: z.string().trim().min(2, 'Admin name must be at least 2 characters'),
-  adminEmail: z.string().trim().email('Invalid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
-});
-
-type WizardForm = z.infer<typeof wizardSchema>;
-
-const FALLBACK_PLANS: PlanDefinition[] = [
-  { id: 'FREE', name: 'Free Pilot', tagline: '30-day free trial', priceNprYearly: 0, priceLabel: 'Rs. 0', billingLabel: '30 days free', maxStudents: 100, maxDepartments: 3, customDomain: false, features: ['100 students & 3 departments', 'Free .apts.app subdomain', 'All core tracking features'] },
-  { id: 'BASIC', name: 'Campus Starter', tagline: 'For growing colleges', priceNprYearly: 24000, priceLabel: 'Rs. 24,000', billingLabel: 'per year', maxStudents: 500, maxDepartments: 5, customDomain: false, features: ['500 students & 5 departments', 'CSV import & PDF/Excel reports', 'Audit logs & email alerts'] },
-  { id: 'PRO', name: 'Institution Pro', tagline: 'Custom domain & branding', priceNprYearly: 48000, priceLabel: 'Rs. 48,000', billingLabel: 'per year', maxStudents: 2000, maxDepartments: 20, customDomain: true, popular: true, features: ['2,000 students & 20 departments', 'Custom .edu.np domain', 'Custom college logo & branding'] },
-  { id: 'ENTERPRISE', name: 'University Enterprise', tagline: 'Multi-campus scale', priceNprYearly: 96000, priceLabel: 'Rs. 96,000', billingLabel: 'per year', maxStudents: 25000, maxDepartments: 100, customDomain: true, features: ['25,000 students & 100 departments', 'Dedicated onboarding & SLA', 'Custom report templates'] },
-];
-
-const slugify = (value: string) =>
-  value
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .trim()
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-')
-    .slice(0, 40);
-
-const STEPS = [
-  { id: 1, title: 'College Identity', subtitle: 'Name & workspace URL' },
-  { id: 2, title: 'Choose Plan', subtitle: 'Free trial or yearly NPR' },
-  { id: 3, title: 'Admin Account', subtitle: 'Create workspace owner' },
-];
+import type { PlanTier, WizardForm } from '@/types';
 
 export default function OnboardingWizardPage() {
   const [searchParams] = useSearchParams();
-  const initialPlanParam = (searchParams.get('plan') || 'FREE').toUpperCase();
-  const initialPlan: PlanTier = ['FREE', 'BASIC', 'PRO', 'ENTERPRISE'].includes(initialPlanParam)
-    ? (initialPlanParam as PlanTier)
-    : 'FREE';
+  const initialPlan: PlanTier = parsePlanTierParam(searchParams.get('plan'));
 
   const [step, setStep] = useState(1);
   const [slugTouched, setSlugTouched] = useState(false);
@@ -96,7 +44,7 @@ export default function OnboardingWizardPage() {
     trigger,
     formState: { errors },
   } = useForm<WizardForm>({
-    resolver: zodResolver(wizardSchema),
+    resolver: zodResolver(onboardingWizardSchema),
     defaultValues: {
       institutionName: '',
       slug: '',
@@ -164,7 +112,7 @@ export default function OnboardingWizardPage() {
         {/* Stepper */}
         <div className="mb-8">
           <div className="grid grid-cols-3 gap-3">
-            {STEPS.map((s) => {
+            {ONBOARDING_STEPS.map((s) => {
               const isDone = step > s.id;
               const isCurrent = step === s.id;
               return (

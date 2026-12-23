@@ -6,13 +6,9 @@ import Header from '@/components/shared/Header';
 import { Button } from '@/components/ui';
 import { useAuthStore } from '@/store';
 import { ROUTES } from '@/constants';
+import { getSubscriptionStatusSummary } from '@/utils';
 import { cn } from '@/lib';
-
-interface SidebarContextType {
-  isOpen: boolean;
-  toggle: () => void;
-  close: () => void;
-}
+import type { SidebarContextType } from '@/types';
 
 const SidebarContext = createContext<SidebarContextType>({ isOpen: false, toggle: () => {}, close: () => {} });
 export const useSidebar = () => useContext(SidebarContext);
@@ -21,18 +17,7 @@ export default function DashboardLayout() {
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
-  const inst = user?.institution;
-
-  const now = Date.now();
-  const trialEndMs = inst?.trialEndsAt ? new Date(inst.trialEndsAt).getTime() : null;
-  const billingEndMs = inst?.billingCycleEndsAt ? new Date(inst.billingCycleEndsAt).getTime() : null;
-  const isTrialExpired = inst?.status === 'TRIAL' && trialEndMs !== null && trialEndMs < now;
-  const isCycleExpired = inst?.status === 'ACTIVE' && billingEndMs !== null && billingEndMs < now;
-  const isExpired = isTrialExpired || isCycleExpired;
-  const trialDaysLeft =
-    inst?.status === 'TRIAL' && trialEndMs !== null && trialEndMs >= now
-      ? Math.ceil((trialEndMs - now) / (24 * 60 * 60 * 1000))
-      : null;
+  const { isTrialExpired, isExpired, trialDaysLeft } = getSubscriptionStatusSummary(user?.institution);
 
   return (
     <SidebarContext.Provider value={{ isOpen, toggle: () => setIsOpen(!isOpen), close: () => setIsOpen(false) }}>

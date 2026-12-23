@@ -1,27 +1,20 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { formatDistanceToNow, format, isToday, isYesterday } from 'date-fns';
 import { Send, Search, MessageSquare, Trash2, ChevronLeft, X, Loader2 } from 'lucide-react';
 import { useAuthStore } from '@/store';
-import { useConversations, useMessages, useChattableUsers } from '@/hooks';
+import { useConversations, useMessages, useChattableUsers, useDebounce } from '@/hooks';
 import { cn } from '@/lib';
+import { formatConvoTime, formatMessageTime } from '@/utils';
 import { PageHeader, Skeleton, SkeletonCircle } from '@/components';
-import type { ConversationSummary, ChatMessage } from '@/types';
-import { useDebounce } from '@/hooks';
+import type {
+  AvatarInitialProps,
+  ChatWindowProps,
+  ConversationItemProps,
+  MessageBubbleProps,
+  NewChatModalProps,
+} from '@/types';
 
-function formatMessageTime(dateStr: string): string {
-  const date = new Date(dateStr);
-  if (isToday(date)) return format(date, 'HH:mm');
-  if (isYesterday(date)) return `Yesterday ${format(date, 'HH:mm')}`;
-  return format(date, 'MMM d, HH:mm');
-}
-
-function formatConvoTime(dateStr: string | null): string {
-  if (!dateStr) return '';
-  return formatDistanceToNow(new Date(dateStr), { addSuffix: true });
-}
-
-function AvatarInitial({ name, size = 'md' }: { name: string; size?: 'sm' | 'md' | 'lg' }) {
+function AvatarInitial({ name, size = 'md' }: AvatarInitialProps) {
   const initial = name?.charAt(0)?.toUpperCase() ?? '?';
   const sizeClass = size === 'sm' ? 'w-8 h-8 text-xs' : size === 'lg' ? 'w-12 h-12 text-base' : 'w-10 h-10 text-sm';
   return (
@@ -31,7 +24,7 @@ function AvatarInitial({ name, size = 'md' }: { name: string; size?: 'sm' | 'md'
   );
 }
 
-function NewChatModal({ onStart, onClose }: { onStart: (userId: string) => Promise<void>; onClose: () => void }) {
+function NewChatModal({ onStart, onClose }: NewChatModalProps) {
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search, 300);
   const { data: users = [], isLoading } = useChattableUsers(debouncedSearch);
@@ -115,7 +108,7 @@ function NewChatModal({ onStart, onClose }: { onStart: (userId: string) => Promi
   );
 }
 
-function ConversationItem({ convo, isActive, onClick }: { convo: ConversationSummary; isActive: boolean; onClick: () => void }) {
+function ConversationItem({ convo, isActive, onClick }: ConversationItemProps) {
   const displayName = convo.otherUser?.name ?? 'Unknown User';
   const lastContent = convo.lastMessage?.isDeleted
     ? 'Message deleted'
@@ -154,7 +147,7 @@ function ConversationItem({ convo, isActive, onClick }: { convo: ConversationSum
   );
 }
 
-function MessageBubble({ msg, isOwn, onDelete }: { msg: ChatMessage; isOwn: boolean; onDelete: (id: string) => void }) {
+function MessageBubble({ msg, isOwn, onDelete }: MessageBubbleProps) {
   const [hover, setHover] = useState(false);
 
   if (msg.isDeleted) {
@@ -209,7 +202,7 @@ function MessageBubble({ msg, isOwn, onDelete }: { msg: ChatMessage; isOwn: bool
   );
 }
 
-function ChatWindow({ conversationId, otherName }: { conversationId: string; otherName: string }) {
+function ChatWindow({ conversationId, otherName }: ChatWindowProps) {
   const { user } = useAuthStore();
   const { messages, isLoading, send, isSending, deleteMessage } = useMessages(conversationId);
   const [input, setInput] = useState('');

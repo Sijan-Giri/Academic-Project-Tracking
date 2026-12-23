@@ -1,17 +1,7 @@
 
-import { LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui';
-
 import { cn } from '@/lib';
-
-interface EmptyStateProps {
-  icon: LucideIcon;
-  title: string;
-  description: string;
-  actionLabel?: string;
-  onAction?: () => void;
-  className?: string;
-}
+import type { EmptyStateProps } from '@/types';
 
 export default function EmptyState({ icon: Icon, title, description, actionLabel, onAction, className }: EmptyStateProps) {
   return (

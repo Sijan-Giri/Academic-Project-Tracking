@@ -1,24 +1,12 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
 import { Plus } from 'lucide-react';
 
 import { useSemesters } from '@/hooks';
+import { semesterFormSchema } from '@/lib';
 import { PageHeader, DataTable, Button, Badge, Dialog, DialogContent, DialogHeader, DialogTitle, Form, FormControl, FormField, FormItem, FormLabel, FormMessage, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components';
-
-const semesterSchema = z.object({
-  batchId: z.string().min(1, 'Batch is required'),
-  number: z.coerce.number().int().min(1, 'Min 1').max(8, 'Max 8'),
-  name: z.string().min(2, 'Name is required'),
-  startDate: z.string().min(1, 'Start date is required'),
-  endDate: z.string().min(1, 'End date is required'),
-}).refine((data) => new Date(data.endDate) > new Date(data.startDate), {
-  message: 'End date must be after start date',
-  path: ['endDate'],
-});
-
-type SemesterFormValues = z.infer<typeof semesterSchema>;
+import type { SemesterFormValues } from '@/types';
 
 export default function SemestersPage() {
   const [createOpen, setCreateOpen] = useState(false);
@@ -47,7 +35,7 @@ export default function SemestersPage() {
   };
 
   const form = useForm<SemesterFormValues>({
-    resolver: zodResolver(semesterSchema),
+    resolver: zodResolver(semesterFormSchema),
     defaultValues: { batchId: '', number: 1, name: '', startDate: '', endDate: '' },
   });
 

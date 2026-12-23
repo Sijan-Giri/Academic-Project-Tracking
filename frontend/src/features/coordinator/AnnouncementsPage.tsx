@@ -1,22 +1,13 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
 import { Plus, Megaphone, Trash2, Calendar } from 'lucide-react';
 import { format } from 'date-fns';
 
 import { PageHeader, ConfirmDialog, Button, Dialog, DialogContent, DialogHeader, DialogTitle, Input, Textarea, Label, Card, CardHeader, CardTitle, CardContent, CardFooter, CardsGridSkeleton } from '@/components';
 import { useAnnouncementsManage } from '@/hooks';
-
-const announcementSchema = z.object({
-  title: z.string().min(5, 'Title must be at least 5 characters'),
-  content: z.string().min(10, 'Content must be at least 10 characters'),
-  departmentIds: z.array(z.string()).default([]),
-  batchIds: z.array(z.string()).default([]),
-  semesterIds: z.array(z.string()).default([]),
-});
-
-type AnnouncementFormValues = z.infer<typeof announcementSchema>;
+import { coordinatorAnnouncementSchema } from '@/lib';
+import type { AnnouncementFormValues } from '@/types';
 
 export default function CoordinatorAnnouncementsPage() {
   const [createOpen, setCreateOpen] = useState(false);
@@ -32,7 +23,7 @@ export default function CoordinatorAnnouncementsPage() {
   } = useAnnouncementsManage();
 
   const { register, handleSubmit, setValue, watch, reset, formState: { errors } } = useForm<AnnouncementFormValues>({
-    resolver: zodResolver(announcementSchema),
+    resolver: zodResolver(coordinatorAnnouncementSchema),
     defaultValues: { title: '', content: '', departmentIds: [], batchIds: [], semesterIds: [] },
   });
 

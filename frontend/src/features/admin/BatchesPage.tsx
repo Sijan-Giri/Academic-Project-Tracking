@@ -1,19 +1,12 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
 import { Plus, Trash2 } from 'lucide-react';
 
 import { useBatches } from '@/hooks';
+import { batchFormSchema } from '@/lib';
 import { PageHeader, DataTable, ConfirmDialog, Button, Badge, Dialog, DialogContent, DialogHeader, DialogTitle, Form, FormControl, FormField, FormItem, FormLabel, FormMessage, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components';
-
-const batchSchema = z.object({
-  name: z.string().min(2, 'Name is required'),
-  departmentId: z.string().min(1, 'Department is required'),
-  academicYearId: z.string().min(1, 'Academic Year is required'),
-});
-
-type BatchFormValues = z.infer<typeof batchSchema>;
+import type { BatchFormValues } from '@/types';
 
 export default function BatchesPage() {
   const [createOpen, setCreateOpen] = useState(false);
@@ -46,7 +39,7 @@ export default function BatchesPage() {
   };
 
   const form = useForm<BatchFormValues>({
-    resolver: zodResolver(batchSchema),
+    resolver: zodResolver(batchFormSchema),
     defaultValues: { name: '', departmentId: '', academicYearId: '' },
   });
 

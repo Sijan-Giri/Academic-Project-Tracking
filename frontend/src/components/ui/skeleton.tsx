@@ -1,9 +1,15 @@
-import * as React from 'react';
+import { SKELETON_LINE_WIDTHS } from '@/constants';
 import { cn } from '@/lib';
+import type {
+  SkeletonBadgeProps,
+  SkeletonBlockProps,
+  SkeletonCircleProps,
+  SkeletonProps,
+  SkeletonRowProps,
+  SkeletonTextProps,
+} from '@/types';
 
-export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
-  shimmer?: boolean;
-}
+export type { SkeletonProps };
 
 function Skeleton({ className, shimmer = true, ...props }: SkeletonProps) {
   return (
@@ -22,29 +28,24 @@ export function SkeletonText({
   lines = 3,
   className,
   lineHeight = 'h-3.5',
-}: {
-  lines?: number;
-  className?: string;
-  lineHeight?: string;
-}) {
-  const widths = ['w-full', 'w-[88%]', 'w-[94%]', 'w-[72%]', 'w-[60%]'];
+}: SkeletonTextProps) {
   return (
     <div className={cn('space-y-2', className)}>
       {Array.from({ length: lines }).map((_, i) => (
         <Skeleton
           key={i}
-          className={cn(lineHeight, widths[i % widths.length])}
+          className={cn(lineHeight, SKELETON_LINE_WIDTHS[i % SKELETON_LINE_WIDTHS.length])}
         />
       ))}
     </div>
   );
 }
 
-export function SkeletonCircle({ size = 'w-9 h-9', className }: { size?: string; className?: string }) {
+export function SkeletonCircle({ size = 'w-9 h-9', className }: SkeletonCircleProps) {
   return <Skeleton className={cn('rounded-full shrink-0', size, className)} />;
 }
 
-export function SkeletonBadge({ width = 'w-20', className }: { width?: string; className?: string }) {
+export function SkeletonBadge({ width = 'w-20', className }: SkeletonBadgeProps) {
   return <Skeleton className={cn('h-5 rounded-md shrink-0', width, className)} />;
 }
 
@@ -53,16 +54,11 @@ export function SkeletonBlock({
   width = 'w-full',
   radius = 'rounded-lg',
   className,
-}: {
-  height?: string;
-  width?: string;
-  radius?: string;
-  className?: string;
-}) {
+}: SkeletonBlockProps) {
   return <Skeleton className={cn(height, width, radius, className)} />;
 }
 
-export function SkeletonRow({ cols = 4, className }: { cols?: number; className?: string }) {
+export function SkeletonRow({ cols = 4, className }: SkeletonRowProps) {
   return (
     <div className={cn('flex items-center gap-4 py-3.5 px-4 border-b border-border/60', className)}>
       <SkeletonCircle size="w-7 h-7" />

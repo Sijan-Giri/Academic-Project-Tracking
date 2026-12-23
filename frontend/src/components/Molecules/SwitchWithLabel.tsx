@@ -1,15 +1,7 @@
 import { Switch, Label } from '@/components/ui';
 import { cn } from '@/lib';
-
-interface SwitchWithLabelProps {
-  id?: string;
-  label: string;
-  description?: string;
-  checked: boolean;
-  onCheckedChange: (checked: boolean) => void;
-  disabled?: boolean;
-  className?: string;
-}
+import { toHtmlId } from '@/utils';
+import type { SwitchWithLabelProps } from '@/types';
 
 export default function SwitchWithLabel({
   id,
@@ -20,7 +12,7 @@ export default function SwitchWithLabel({
   disabled,
   className,
 }: SwitchWithLabelProps) {
-  const switchId = id || label.toLowerCase().replace(/\s+/g, '-');
+  const switchId = toHtmlId(label, id);
   return (
     <div className={cn('flex items-center justify-between p-3 rounded-xl bg-secondary/50 border border-border', className)}>
       <div className="space-y-0.5">

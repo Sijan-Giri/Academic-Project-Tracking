@@ -1,11 +1,7 @@
-import { PROJECT_STATUS_CONFIG, MILESTONE_STATUS_CONFIG, TEAM_STATUS_CONFIG, cn } from '@/lib';
+import { PROJECT_STATUS_CONFIG, MILESTONE_STATUS_CONFIG, TEAM_STATUS_CONFIG } from '@/constants';
+import { cn } from '@/lib';
 import { Badge } from '@/components/ui';
-
-interface StatusBadgeProps {
-  status: string;
-  type: 'project' | 'milestone' | 'team';
-  className?: string;
-}
+import type { StatusBadgeProps } from '@/types';
 
 export default function StatusBadge({ status, type, className }: StatusBadgeProps) {
   let config;

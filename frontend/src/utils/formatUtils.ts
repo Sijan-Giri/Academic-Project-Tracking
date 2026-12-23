@@ -1,5 +1,4 @@
-
-import { format, formatDistanceToNow, differenceInDays } from 'date-fns';
+import { format, formatDistanceToNow, differenceInDays, isToday, isYesterday } from 'date-fns';
 
 export function formatDate(date: string | Date | undefined | null): string {
   if (!date) return '—';
@@ -28,6 +27,18 @@ export function formatRelativeTime(date: string | Date | undefined | null): stri
   }
 }
 
+export function formatMessageTime(dateStr: string): string {
+  const date = new Date(dateStr);
+  if (isToday(date)) return format(date, 'HH:mm');
+  if (isYesterday(date)) return `Yesterday ${format(date, 'HH:mm')}`;
+  return format(date, 'MMM d, HH:mm');
+}
+
+export function formatConvoTime(dateStr: string | null): string {
+  if (!dateStr) return '';
+  return formatDistanceToNow(new Date(dateStr), { addSuffix: true });
+}
+
 export function getDaysUntil(deadline: string | Date): number {
   return differenceInDays(new Date(deadline), new Date());
 }
@@ -43,4 +54,26 @@ export function slugToLabel(slug: string): string {
     .split(/[-_]/)
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
     .join(' ');
+}
+
+export function slugify(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .slice(0, 40);
+}
+
+export function toHtmlId(label: string, fallbackId?: string): string {
+  return fallbackId || label.toLowerCase().replace(/\s+/g, '-');
+}
+
+export function getConfirmLoadingLabel(label: string, loadingLabel?: string): string {
+  if (loadingLabel) return loadingLabel;
+  const parts = label.split(' ');
+  const firstWord = parts[0];
+  const rest = parts.slice(1).join(' ');
+  return `${firstWord}ing${rest ? ` ${rest}` : ''}...`;
 }

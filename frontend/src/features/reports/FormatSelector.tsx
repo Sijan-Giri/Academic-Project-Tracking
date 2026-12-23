@@ -1,7 +1,8 @@
 import { RadioGroup, RadioGroupItem, Label } from '@/components';
 import { FileText, FileSpreadsheet } from 'lucide-react';
+import type { FormatSelectorProps } from '@/types';
 
-export function FormatSelector({ format, setFormat }: { format: string; setFormat: (v: string) => void }) {
+export function FormatSelector({ format, setFormat }: FormatSelectorProps) {
   return (
     <RadioGroup value={format} onValueChange={setFormat} className="flex gap-4">
       <div className="flex items-center space-x-2">

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  ColumnDef,
   flexRender,
   getCoreRowModel,
   getPaginationRowModel,
@@ -20,18 +19,7 @@ import {
   Skeleton,
   SkeletonBadge,
 } from '@/components/ui';
-
-interface DataTableProps<TData, TValue> {
-  columns: ColumnDef<TData, TValue>[];
-  data?: TData[];
-  isLoading?: boolean;
-  totalPages?: number;
-  currentPage?: number;
-  onPageChange?: (page: number) => void;
-  searchPlaceholder?: string;
-  onSearch?: (term: string) => void;
-  pageSize?: number;
-}
+import type { DataTableProps } from '@/types';
 
 export default function DataTable<TData, TValue>({
   columns,

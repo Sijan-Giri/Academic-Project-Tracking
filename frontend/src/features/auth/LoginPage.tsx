@@ -1,9 +1,17 @@
-import { useState, useEffect } from 'react'; import { useForm } from 'react-hook-form'; import { zodResolver } from '@hookform/resolvers/zod'; import { useNavigate, useSearchParams, Link } from 'react-router-dom'; import { Mail, Lock, Eye, EyeOff, AlertCircle, Building2 } from 'lucide-react'; import { useLogin, useInstitution } from '@/hooks'; import toast from 'react-hot-toast'; import { z } from 'zod'; import { Button, Input, Label } from '@/components'; import { loginSchema } from '@/lib'; import { getSubdomainFromLocation, setActiveInstitutionSlug } from '@/lib/tenant'; import { ROUTES } from '@/constants';
- 
+import { useState, useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { Mail, Lock, Eye, EyeOff, AlertCircle, Building2 } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { useLogin, useInstitution } from '@/hooks';
+import { Button, Input, Label } from '@/components';
+import { loginSchema } from '@/lib';
+import { getSubdomainFromLocation, setActiveInstitutionSlug } from '@/utils';
+import { ROUTES } from '@/constants';
 import { useAuthStore } from '@/store';
 import { refreshToken, getMe } from '@/api';
-
-type LoginForm = z.infer<typeof loginSchema>;
+import type { LoginForm } from '@/types';
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);

@@ -1,28 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { useProfile } from '@/hooks';
 import { User, Lock, Save, Eye, EyeOff, BookOpen, GraduationCap, Building2, BadgeCheck, Hash, ShieldCheck, Phone } from 'lucide-react';
 import { Button, Input, Label, PageHeader, FormSkeleton } from '@/components';
+import { profileFormSchema, profilePasswordFormSchema } from '@/lib';
+import type { ProfileInfoRowProps } from '@/types';
 
-const profileSchema = z.object({
-  name: z.string().min(2, 'Name is required'),
-  phone: z.string().optional(),
-  designation: z.string().optional(),
-  specialization: z.string().optional()
-});
-
-const passwordSchema = z.object({
-  currentPassword: z.string().min(1, 'Current password is required'),
-  newPassword: z.string().min(8, 'Password must be at least 8 characters'),
-  confirmPassword: z.string()
-}).refine(data => data.newPassword === data.confirmPassword, {
-  message: "Passwords don't match",
-  path: ['confirmPassword']
-});
-
-function InfoRow({ icon: Icon, label, value }: { icon: React.ElementType; label: string; value?: string | null }) {
+function InfoRow({ icon: Icon, label, value }: ProfileInfoRowProps) {
   if (!value) return null;
   return (
     <div className="flex items-start gap-3 py-3 border-b border-border last:border-0">
@@ -53,7 +38,7 @@ export default function ProfilePage() {
   } = useProfile();
 
   const { register: regProfile, handleSubmit: handleProfileSubmit, reset: resetProfile, formState: { errors: profileErrors } } = useForm({
-    resolver: zodResolver(profileSchema),
+    resolver: zodResolver(profileFormSchema),
     defaultValues: {
       name: user?.name || '',
       phone: user?.studentProfile?.phone || user?.facultyProfile?.phone || '',
@@ -63,7 +48,7 @@ export default function ProfilePage() {
   });
 
   const { register: regPw, handleSubmit: handlePwSubmit, formState: { errors: pwErrors } } = useForm({
-    resolver: zodResolver(passwordSchema)
+    resolver: zodResolver(profilePasswordFormSchema)
   });
 
   useEffect(() => {

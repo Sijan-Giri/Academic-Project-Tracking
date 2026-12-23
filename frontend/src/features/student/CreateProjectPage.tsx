@@ -1,20 +1,13 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { useNavigate } from 'react-router-dom';
 import { X, Save, AlertTriangle, FolderPlus, Users } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button, Input, Label, Textarea, PageHeader } from '@/components';
 import { useCreateProject } from '@/hooks';
 import { DOMAINS } from '@/constants';
-
-const projectInfoSchema = z.object({
-  title: z.string().min(5, 'Title must be at least 5 characters'),
-  domain: z.string().min(1, 'Please select a domain'),
-  abstract: z.string().min(50, 'Abstract must be at least 50 characters'),
-  githubUrl: z.string().url('Invalid URL').optional().or(z.literal('')),
-});
+import { createProjectInfoSchema } from '@/lib';
 
 export default function CreateProjectPage() {
   const [keywords, setKeywords] = useState<string[]>([]);
@@ -29,7 +22,7 @@ export default function CreateProjectPage() {
   } = useCreateProject();
 
   const { register, handleSubmit, formState: { errors } } = useForm({
-    resolver: zodResolver(projectInfoSchema),
+    resolver: zodResolver(createProjectInfoSchema),
     defaultValues: {
       title: '',
       domain: '',

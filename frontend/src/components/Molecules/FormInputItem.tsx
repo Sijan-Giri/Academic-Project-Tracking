@@ -1,12 +1,7 @@
-import React from 'react';
 import { Label, Input } from '@/components/ui';
 import { cn } from '@/lib';
-
-interface FormInputItemProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  label: string;
-  error?: string;
-  requiredStar?: boolean;
-}
+import { toHtmlId } from '@/utils';
+import type { FormInputItemProps } from '@/types';
 
 export default function FormInputItem({
   label,
@@ -16,7 +11,7 @@ export default function FormInputItem({
   id,
   ...props
 }: FormInputItemProps) {
-  const inputId = id || label.toLowerCase().replace(/\s+/g, '-');
+  const inputId = toHtmlId(label, id);
   return (
     <div className={cn('space-y-1.5', className)}>
       <Label htmlFor={inputId} className="text-xs font-semibold text-foreground flex items-center gap-1">

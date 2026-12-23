@@ -1,8 +1,9 @@
 import { Card, CardContent, Skeleton, SkeletonBadge, SkeletonBlock, SkeletonRow } from '@/components/ui';
+import type { TableSkeletonProps } from '@/types';
 
 import { PageHeaderSkeleton } from './PageHeaderSkeleton';
 
-export function TableSkeleton({ rows = 5, cols = 5 }: { rows?: number; cols?: number }) {
+export function TableSkeleton({ rows = 5, cols = 5 }: TableSkeletonProps) {
   return (
     <div className="space-y-6 transition-opacity duration-200 animate-in fade-in-50">
       <PageHeaderSkeleton />

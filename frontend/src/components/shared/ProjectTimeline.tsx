@@ -1,16 +1,6 @@
 import { cn } from '@/lib';
 import { Check, Circle, Clock } from 'lucide-react';
-
-interface Stage {
-  name: string;
-  status: 'done' | 'current' | 'upcoming';
-  date?: string;
-}
-
-interface ProjectTimelineProps {
-  stages: Stage[];
-  className?: string;
-}
+import type { ProjectTimelineProps } from '@/types';
 
 export default function ProjectTimeline({ stages, className }: ProjectTimelineProps) {
   return (

@@ -2,9 +2,11 @@ import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { useAuthStore } from '@/store';
+import { SOCKET_ANNOUNCEMENT_TOAST_STYLE, SOCKET_TOAST_STYLE } from '@/constants';
 import { connectSocket } from '@/lib';
+import type { SocketProviderProps } from '@/types';
 
-export default function SocketProvider({ children }: { children: React.ReactNode }) {
+export default function SocketProvider({ children }: SocketProviderProps) {
   const queryClient = useQueryClient();
   const { isAuthenticated, accessToken } = useAuthStore();
 
@@ -16,7 +18,7 @@ export default function SocketProvider({ children }: { children: React.ReactNode
     const handleNewNotification = (data: any) => {
       toast(data.title || 'New Notification', {
         icon: '🔔',
-        style: { background: '#1e1e2e', color: '#cdd6f4', border: '1px solid rgba(99,102,241,0.3)' },
+        style: SOCKET_TOAST_STYLE,
       });
 
       queryClient.invalidateQueries({ queryKey: ['unread-count'] });
@@ -31,7 +33,7 @@ export default function SocketProvider({ children }: { children: React.ReactNode
     const handleNewAnnouncement = (data: any) => {
       toast(`Announcement: ${data.title}`, {
         icon: '📢',
-        style: { background: '#1e1e2e', color: '#cdd6f4', border: '1px solid rgba(139,92,246,0.3)' },
+        style: SOCKET_ANNOUNCEMENT_TOAST_STYLE,
       });
 
       queryClient.invalidateQueries({ queryKey: ['announcements'] });
@@ -47,7 +49,7 @@ export default function SocketProvider({ children }: { children: React.ReactNode
     const handleNewInvitation = () => {
       toast('You received a new team invitation!', {
         icon: '✉️',
-        style: { background: '#1e1e2e', color: '#cdd6f4', border: '1px solid rgba(99,102,241,0.3)' },
+        style: SOCKET_TOAST_STYLE,
       });
 
       queryClient.invalidateQueries({ queryKey: ['my-invitations'] });

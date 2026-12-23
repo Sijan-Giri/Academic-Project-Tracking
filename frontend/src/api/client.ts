@@ -1,7 +1,7 @@
 import axios from 'axios';
 import toast from 'react-hot-toast';
-import { API_BASE_URL } from '../lib/constants';
-import { getActiveInstitutionSlug } from '../lib/tenant';
+import { API_BASE_URL, AUTH_BYPASS_API_PATHS, PUBLIC_ROUTES } from '@/constants';
+import { getActiveInstitutionSlug } from '@/utils';
 import { useAuthStore } from '../store/auth.store';
 
 export const api = axios.create({
@@ -12,8 +12,7 @@ export const api = axios.create({
 let isHandlingSessionExpired = false;
 
 export function handleSessionExpired(notifyUser = true) {
-  const publicPaths = ['/', '/login', '/register', '/signup', '/forgot-password', '/reset-password', '/register-institution', '/get-started'];
-  const isOnPublicPage = publicPaths.includes(window.location.pathname);
+  const isOnPublicPage = PUBLIC_ROUTES.includes(window.location.pathname);
 
   if (!isHandlingSessionExpired) {
     isHandlingSessionExpired = true;
@@ -56,16 +55,7 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
-    const isAuthRoute =
-      originalRequest?.url?.includes('/auth/login') ||
-      originalRequest?.url?.includes('/auth/signup') ||
-      originalRequest?.url?.includes('/auth/register') ||
-      originalRequest?.url?.includes('/auth/forgot-password') ||
-      originalRequest?.url?.includes('/auth/reset-password') ||
-      originalRequest?.url?.includes('/auth/refresh') ||
-      originalRequest?.url?.includes('/institutions/register') ||
-      originalRequest?.url?.includes('/institutions/current') ||
-      originalRequest?.url?.includes('/institutions/plans');
+    const isAuthRoute = AUTH_BYPASS_API_PATHS.some((path) => originalRequest?.url?.includes(path));
 
     if (error.response?.status === 401 && !isAuthRoute) {
       if (!originalRequest._retry) {

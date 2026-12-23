@@ -2,29 +2,24 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import toast from 'react-hot-toast';
 import { Mail, ArrowLeft, CheckCircle2, ExternalLink } from 'lucide-react';
 import { Button, Input, Label } from '@/components';
 import { forgotPassword } from '@/api';
 import { ROUTES } from '@/constants';
-
-const schema = z.object({
-  email: z.string().trim().email('Please enter a valid email address'),
-});
-
-type FormValues = z.infer<typeof schema>;
+import { forgotPasswordFormSchema } from '@/lib';
+import type { ForgotPasswordFormValues } from '@/types';
 
 export default function ForgotPasswordPage() {
   const [isPending, setIsPending] = useState(false);
   const [submittedMsg, setSubmittedMsg] = useState<string | null>(null);
   const [devResetUrl, setDevResetUrl] = useState<string | null>(null);
 
-  const { register, handleSubmit, formState: { errors } } = useForm<FormValues>({
-    resolver: zodResolver(schema),
+  const { register, handleSubmit, formState: { errors } } = useForm<ForgotPasswordFormValues>({
+    resolver: zodResolver(forgotPasswordFormSchema),
   });
 
-  const onSubmit = async (values: FormValues) => {
+  const onSubmit = async (values: ForgotPasswordFormValues) => {
     setIsPending(true);
     try {
       const res = await forgotPassword(values.email);

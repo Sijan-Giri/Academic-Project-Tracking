@@ -1,43 +1,14 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { Plus, Calendar, Trash2, PlusCircle, BookOpen, ChevronDown, ChevronUp } from 'lucide-react';
 import { format } from 'date-fns';
 import { Button, Input, Label, Textarea, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, PageHeader, ConfirmDialog, EmptyState, ReviewStagesSkeleton } from '@/components';
-import { REVIEW_STAGE_LABELS } from '@/lib';
+import { REVIEW_STAGE_LABELS, STAGE_TYPE_CLASSES } from '@/constants';
+import { evaluationCriteriaFormSchema, reviewStageFormSchema } from '@/lib';
 import { useReviewStages, useSemesters, useDepartments, useReviewTemplates } from '@/hooks';
+import type { CriteriaForm, StageForm } from '@/types';
 import toast from 'react-hot-toast';
-
-const stageSchema = z.object({
-  templateId: z.string().optional().or(z.literal('')),
-  semesterId: z.string().min(1, 'Semester required'),
-  departmentId: z.string().min(1, 'Department required'),
-  name: z.string().min(2, 'Stage name is required'),
-  type: z.string().min(1, 'Stage type is required'),
-  order: z.coerce.number().int().min(1),
-  deadline: z.string().optional().or(z.literal('')),
-  isActive: z.boolean().default(true),
-});
-
-const criteriaSchema = z.object({
-  name: z.string().min(2, 'Name required'),
-  description: z.string().optional(),
-  maxMarks: z.coerce.number().positive('Max marks must be positive'),
-  order: z.coerce.number().int().min(1),
-});
-
-type StageForm = z.infer<typeof stageSchema>;
-type CriteriaForm = z.infer<typeof criteriaSchema>;
-
-const STAGE_TYPE_CLASSES: Record<string, string> = {
-  ABSTRACT_REVIEW: 'bg-brand-subtle text-brand border-brand',
-  REVIEW_1: 'bg-brand-subtle text-brand border-brand',
-  REVIEW_2: 'bg-brand-subtle text-brand border-brand',
-  REVIEW_3: 'bg-brand-subtle text-brand border-brand',
-  PRE_SUBMISSION: 'bg-brand-subtle text-brand border-brand',
-  FINAL_SUBMISSION: 'bg-brand-subtle text-brand border-brand',
-};
 
 export default function ReviewStagesPage() {
   const [createOpen, setCreateOpen] = useState(false);
@@ -62,12 +33,12 @@ export default function ReviewStagesPage() {
   const { templates } = useReviewTemplates();
 
   const stageForm = useForm<StageForm>({
-    resolver: zodResolver(stageSchema),
+    resolver: zodResolver(reviewStageFormSchema),
     defaultValues: { order: 1, isActive: true },
   });
 
   const criteriaForm = useForm<CriteriaForm>({
-    resolver: zodResolver(criteriaSchema),
+    resolver: zodResolver(evaluationCriteriaFormSchema),
     defaultValues: { order: 1, maxMarks: 20 },
   });
 

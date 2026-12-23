@@ -1,11 +1,7 @@
 
-interface LoadingSpinnerProps {
-  fullscreen?: boolean;
-  message?: string;
-  className?: string;
-}
+import type { LoadingSpinnerContentProps, LoadingSpinnerProps } from '@/types';
 
-const Spinner = ({ message = "Loading..." }: { message?: string }) => (
+const Spinner = ({ message = 'Loading...' }: LoadingSpinnerContentProps) => (
   <div className="flex flex-col items-center gap-2">
     <div className="h-8 w-8 animate-spin rounded-full border-4 border-muted border-t-primary text-primary" />
     <p className="text-sm text-muted-foreground">{message}</p>

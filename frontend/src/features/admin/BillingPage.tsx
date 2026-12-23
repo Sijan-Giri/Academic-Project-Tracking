@@ -33,15 +33,9 @@ import {
 } from '@/components';
 import { useBilling } from '@/hooks';
 import { downloadInvoicePdf } from '@/api';
+import { PAYMENT_GATEWAYS } from '@/constants';
 import toast from 'react-hot-toast';
 import type { PaymentGateway, PlanDefinition, PlanTier } from '@/types';
-
-const GATEWAYS: { id: PaymentGateway; label: string; hint: string }[] = [
-  { id: 'KHALTI', label: 'Khalti', hint: 'Instant Nepal digital wallet payment' },
-  { id: 'ESEWA', label: 'eSewa', hint: 'Pay directly via eSewa merchant ID' },
-  { id: 'FONEPAY', label: 'Fonepay Dynamic QR', hint: 'Scan & pay from any Nepali bank app' },
-  { id: 'BANK_TRANSFER', label: 'Bank Transfer / ConnectIPS', hint: 'Enter bank voucher or ConnectIPS reference' },
-];
 
 export default function BillingPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -430,7 +424,7 @@ export default function BillingPage() {
               <div className="space-y-2">
                 <Label>Select Payment Gateway (Nepal)</Label>
                 <div className="grid grid-cols-2 gap-2.5">
-                  {GATEWAYS.map((g) => (
+                  {PAYMENT_GATEWAYS.map((g) => (
                     <button
                       key={g.id}
                       type="button"

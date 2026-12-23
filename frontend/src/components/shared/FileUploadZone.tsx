@@ -1,16 +1,9 @@
 import { useCallback, useState } from 'react';
-import { useDropzone, Accept } from 'react-dropzone';
+import { useDropzone } from 'react-dropzone';
 import { UploadCloud, X, File as FileIcon } from 'lucide-react';
 import { cn } from '@/lib';
 import { Button } from '@/components/ui';
-
-interface FileUploadZoneProps {
-  accept?: Accept;
-  maxSize?: number;
-  onFilesSelected: (files: File[]) => void;
-  multiple?: boolean;
-  className?: string;
-}
+import type { FileUploadZoneProps } from '@/types';
 
 export default function FileUploadZone({ accept, maxSize = 5242880, onFilesSelected, multiple = false, className }: FileUploadZoneProps) {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);

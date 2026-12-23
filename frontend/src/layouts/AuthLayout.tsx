@@ -1,8 +1,7 @@
-import { ReactNode, useLayoutEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import { GraduationCap } from 'lucide-react';
 import { useThemeStore } from '@/store/theme.store';
-
-interface AuthLayoutProps { children: ReactNode; }
+import type { AuthLayoutProps } from '@/types';
 
 export default function AuthLayout({ children }: AuthLayoutProps) {
   useLayoutEffect(() => {

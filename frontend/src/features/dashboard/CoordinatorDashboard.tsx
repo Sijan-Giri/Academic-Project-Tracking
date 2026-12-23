@@ -5,19 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, PageHeader, StatsCard, StatusBadge, Button, DashboardSkeleton } from '@/components';
 import { useTheme, useAnnouncements, useCoordinatorDashboardData } from '@/hooks';
 import { getChartTooltipStyle, getAxisStroke, getChartCursorFill } from '@/utils';
-import { ROUTES } from '@/constants';
-
-const COLORS: Record<string, string> = {
-  DRAFT: '#64748b',
-  ABSTRACT_SUBMITTED: '#3b82f6',
-  ABSTRACT_APPROVED: '#10b981',
-  IN_PROGRESS: '#6366f1',
-  UNDER_REVIEW: '#f59e0b',
-  COMPLETED: '#059669',
-  REJECTED: '#e11d48'
-};
-
-const PIE_COLORS = ['#6366f1', '#8b5cf6', '#ec4899', '#f43f5e', '#f97316', '#06b6d4'];
+import { COORDINATOR_PIE_COLORS, PROJECT_STATUS_CHART_COLORS, ROUTES } from '@/constants';
 
 export default function CoordinatorDashboard() {
   const { isDark } = useTheme();
@@ -42,10 +30,10 @@ export default function CoordinatorDashboard() {
     statusCounts[status] = (statusCounts[status] || 0) + 1;
   });
 
-  const statusData = Object.keys(COLORS).map((statusKey) => ({
+  const statusData = Object.keys(PROJECT_STATUS_CHART_COLORS).map((statusKey) => ({
     name: statusKey.replace('_', ' '),
     count: statusCounts[statusKey] || 0,
-    fill: COLORS[statusKey]
+    fill: PROJECT_STATUS_CHART_COLORS[statusKey]
   })).filter(item => item.count > 0 || projectsList.length === 0);
 
   const domainCounts: Record<string, number> = {};
@@ -115,7 +103,7 @@ export default function CoordinatorDashboard() {
               <PieChart>
                 <Pie data={domainData.length > 0 ? domainData : [{ name: 'General', value: 1 }]} cx="50%" cy="50%" innerRadius={50} outerRadius={70} paddingAngle={4} dataKey="value">
                   {domainData.map((_, index) => (
-                    <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
+                    <Cell key={`cell-${index}`} fill={COORDINATOR_PIE_COLORS[index % COORDINATOR_PIE_COLORS.length]} />
                   ))}
                 </Pie>
                 <Tooltip contentStyle={getChartTooltipStyle(isDark)} />

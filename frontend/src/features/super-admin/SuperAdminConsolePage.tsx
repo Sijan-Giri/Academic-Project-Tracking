@@ -24,14 +24,8 @@ import {
   DashboardSkeleton,
 } from '@/components';
 import { useSuperAdmin } from '@/hooks';
+import { INSTITUTION_STATUS_BADGE_CLASSES } from '@/constants';
 import type { PlanTier } from '@/types';
-
-const STATUS_BADGE: Record<string, string> = {
-  ACTIVE: 'bg-success-subtle text-success border-success',
-  TRIAL: 'bg-brand-subtle text-brand border-brand',
-  SUSPENDED: 'bg-danger-subtle text-danger border-danger',
-  CANCELLED: 'bg-secondary text-muted-foreground border-border',
-};
 
 export default function SuperAdminConsolePage() {
   const { overview, isLoading, updateStatus, updatePlan, extendTrial, isMutating } = useSuperAdmin();
@@ -145,7 +139,7 @@ export default function SuperAdminConsolePage() {
                     </td>
 
                     <td className="px-4 py-3">
-                      <Badge variant="outline" className={STATUS_BADGE[inst.status] || ''}>
+                      <Badge variant="outline" className={INSTITUTION_STATUS_BADGE_CLASSES[inst.status] || ''}>
                         {inst.status}
                       </Badge>
                     </td>

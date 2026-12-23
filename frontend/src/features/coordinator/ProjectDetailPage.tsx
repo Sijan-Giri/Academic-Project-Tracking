@@ -4,20 +4,8 @@ import { ArrowLeft, Download, FileText, CheckCircle2, Github, Users, GraduationC
 
 import { useProjectDetail } from '@/hooks';
 import { useAuthStore } from '@/store';
-import { Button, StatusBadge, Tabs, TabsContent, TabsList, TabsTrigger, Card, CardContent, CardHeader, CardTitle, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components';
-
-const STATUS_OPTIONS = [
-  'DRAFT',
-  'ABSTRACT_SUBMITTED',
-  'ABSTRACT_APPROVED',
-  'ABSTRACT_REJECTED',
-  'IN_PROGRESS',
-  'UNDER_REVIEW',
-  'COMPLETED',
-  'CANCELLED',
-];
-
-import { ProjectDetailSkeleton } from '@/components';
+import { ABSTRACT_REVIEW_STATUSES, PROJECT_STATUS_OPTIONS } from '@/constants';
+import { Button, StatusBadge, Tabs, TabsContent, TabsList, TabsTrigger, Card, CardContent, CardHeader, CardTitle, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, ProjectDetailSkeleton } from '@/components';
 
 export default function ProjectDetailPage() {
   const { id } = useParams();
@@ -27,8 +15,6 @@ export default function ProjectDetailPage() {
 
   const { project, isLoading, reviewAbstract, updateProjectStatus, isReviewing, isUpdatingStatus } = useProjectDetail(id || '');
   const isStatusChanging = isReviewing || isUpdatingStatus;
-
-  const ABSTRACT_REVIEW_STATUSES = ['ABSTRACT_APPROVED', 'ABSTRACT_REJECTED', 'REVISION_NEEDED'];
 
   const handleStatusChange = async (newStatus: string) => {
     try {
@@ -97,7 +83,7 @@ export default function ProjectDetailPage() {
                   )}
                 </SelectTrigger>
                 <SelectContent className="bg-card border-border text-foreground">
-                  {STATUS_OPTIONS.map((st) => (
+                  {PROJECT_STATUS_OPTIONS.map((st) => (
                     <SelectItem key={st} value={st} className="text-xs font-medium">
                       {st.replace('_', ' ')}
                     </SelectItem>

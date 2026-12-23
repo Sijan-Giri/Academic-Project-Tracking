@@ -4,3 +4,4 @@ export * from './chartUtils';
 export * from './apiUtils';
 export * from './navigationUtils';
 export * from './permission';
+export * from './saasUtils';

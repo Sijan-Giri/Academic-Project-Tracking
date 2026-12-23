@@ -1,52 +1,9 @@
-import { Bell, AlertCircle, MessageSquare, Megaphone, CheckCheck } from 'lucide-react';
+import { Bell, CheckCheck } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
-import type { Notification } from '@/types';
+import type { NotificationPanelProps } from '@/types';
 import { Button, ScrollArea, Skeleton, SkeletonBadge, SkeletonCircle } from '@/components/ui';
-
 import { cn } from '@/lib';
-
-interface NotificationPanelProps {
-  notifications: Notification[];
-  unreadCount: number;
-  isLoading?: boolean;
-  onMarkAllRead: () => void;
-  onMarkRead: (id: string) => void;
-}
-
-const getIcon = (type: string) => {
-  switch (type) {
-    case 'DEADLINE_REMINDER':
-      return (
-        <div className="w-8 h-8 rounded-full bg-warning-subtle text-warning flex items-center justify-center shrink-0 border border-warning">
-          <AlertCircle className="w-4 h-4" />
-        </div>
-      );
-    case 'STATUS_CHANGE':
-      return (
-        <div className="w-8 h-8 rounded-full bg-brand-subtle text-brand flex items-center justify-center shrink-0 border border-brand">
-          <Bell className="w-4 h-4" />
-        </div>
-      );
-    case 'FEEDBACK':
-      return (
-        <div className="w-8 h-8 rounded-full bg-success-subtle text-success flex items-center justify-center shrink-0 border border-success">
-          <MessageSquare className="w-4 h-4" />
-        </div>
-      );
-    case 'ANNOUNCEMENT':
-      return (
-        <div className="w-8 h-8 rounded-full bg-purple-subtle text-purple flex items-center justify-center shrink-0 border border-purple">
-          <Megaphone className="w-4 h-4" />
-        </div>
-      );
-    default:
-      return (
-        <div className="w-8 h-8 rounded-full bg-info-subtle text-info flex items-center justify-center shrink-0 border border-info">
-          <Bell className="w-4 h-4" />
-        </div>
-      );
-  }
-};
+import { getNotificationPanelIcon } from '@/utils';
 
 export default function NotificationPanel({ notifications, unreadCount, isLoading = false, onMarkAllRead, onMarkRead }: NotificationPanelProps) {
   return (
@@ -101,7 +58,7 @@ export default function NotificationPanel({ notifications, unreadCount, isLoadin
                 )}
                 onClick={() => !notif.isRead && onMarkRead(notif.id)}
               >
-                {getIcon(notif.type)}
+                {getNotificationPanelIcon(notif.type)}
                 <div className="flex-1 min-w-0">
                   <p className={cn('text-xs leading-snug', !notif.isRead ? 'text-foreground font-bold' : 'text-foreground/90 font-medium')}>
                     {notif.title}

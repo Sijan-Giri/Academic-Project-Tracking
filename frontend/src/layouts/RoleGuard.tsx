@@ -1,14 +1,10 @@
 import { useEffect } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuthStore } from '@/store';
-import type { Role } from '@/types';
+import type { RoleGuardProps } from '@/types';
 import { refreshToken, getMe } from '@/api/auth.api';
 import { handleSessionExpired } from '@/api/client';
-import { setActiveInstitutionSlug } from '@/lib/tenant';
-
-interface RoleGuardProps {
-  allowedRoles?: Role[];
-}
+import { setActiveInstitutionSlug } from '@/utils';
 
 export default function RoleGuard({ allowedRoles }: RoleGuardProps) {
   const { isAuthenticated, user, accessToken, isLoading, setAuth, setAccessToken, setLoading, clearAuth } = useAuthStore();

@@ -8,3 +8,4 @@ export type * from './chat.types';
 export type * from './common';
 export type * from './component';
 export type * from './table.type';
+export type * from './forms.types';

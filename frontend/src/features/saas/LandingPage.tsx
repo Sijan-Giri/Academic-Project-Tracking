@@ -5,150 +5,21 @@ import {
   ArrowRight,
   Check,
   ShieldCheck,
-  Users,
-  FileSpreadsheet,
-  Lock,
-  MessageSquare,
-  Globe,
-  Layers,
   ChevronDown,
   Sparkles,
   CheckCircle2,
   Building2,
 } from 'lucide-react';
 import { Button } from '@/components';
-import { ROUTES } from '@/constants';
+import {
+  FALLBACK_PLANS,
+  ROUTES,
+  SAAS_FAQS,
+  SAAS_FEATURES,
+  SAAS_HOW_IT_WORKS,
+} from '@/constants';
 import { useAuthStore } from '@/store';
 import { usePlans } from '@/hooks';
-import type { PlanDefinition } from '@/types';
-
-const FALLBACK_PLANS: PlanDefinition[] = [
-  {
-    id: 'FREE',
-    name: 'Free Pilot',
-    tagline: 'Try APTS with one department for 30 days',
-    priceNprYearly: 0,
-    priceLabel: 'Rs. 0',
-    billingLabel: '30-day free trial',
-    maxStudents: 100,
-    maxDepartments: 3,
-    customDomain: false,
-    features: [
-      'Up to 100 students & 3 departments',
-      'Free <college>.apts.app subdomain',
-      'Team formation, abstracts & milestones',
-      'Rubric evaluations & DB-locked marks',
-      'Real-time chat & notifications',
-    ],
-  },
-  {
-    id: 'BASIC',
-    name: 'Campus Starter',
-    tagline: 'For growing colleges managing annual projects',
-    priceNprYearly: 24000,
-    priceLabel: 'Rs. 24,000',
-    billingLabel: 'per year (Rs. 2,000/mo)',
-    maxStudents: 500,
-    maxDepartments: 5,
-    customDomain: false,
-    features: [
-      'Up to 500 students & 5 departments',
-      'Free <college>.apts.app subdomain',
-      'Bulk CSV import for students & faculty',
-      'Automated PDF & Excel evaluation reports',
-      'Immutable audit logs & email alerts',
-    ],
-  },
-  {
-    id: 'PRO',
-    name: 'Institution Pro',
-    tagline: 'Complete campus portal with your own domain & branding',
-    priceNprYearly: 48000,
-    priceLabel: 'Rs. 48,000',
-    billingLabel: 'per year (Rs. 4,000/mo)',
-    maxStudents: 2000,
-    maxDepartments: 20,
-    customDomain: true,
-    popular: true,
-    features: [
-      'Up to 2,000 students & 20 departments',
-      'Custom domain (projects.college.edu.np)',
-      'Custom college logo & workspace branding',
-      'All review stages, panel schedules & reports',
-      'Priority onboarding & exam-season support',
-    ],
-  },
-  {
-    id: 'ENTERPRISE',
-    name: 'University Enterprise',
-    tagline: 'For multi-campus universities & large institutions',
-    priceNprYearly: 96000,
-    priceLabel: 'Rs. 96,000',
-    billingLabel: 'per year (Rs. 8,000/mo)',
-    maxStudents: 25000,
-    maxDepartments: 100,
-    customDomain: true,
-    features: [
-      'Up to 25,000 students & 100 departments',
-      'Custom domain + custom report templates',
-      'Dedicated onboarding & faculty training',
-      'Priority SLA support via phone & WhatsApp',
-      'Custom ERP / LMS integration support',
-    ],
-  },
-];
-
-const FEATURES = [
-  {
-    icon: Users,
-    title: 'Team Formation & Approvals',
-    desc: 'Students form teams, send peer invitations, and get coordinator approval with automatic team-size enforcement.',
-  },
-  {
-    icon: Layers,
-    title: 'Auto-Populated Milestones',
-    desc: 'Configure review stages once per semester — milestones and versioned file uploads populate for every project automatically.',
-  },
-  {
-    icon: Lock,
-    title: 'Rubric Marks & DB-Level Lock',
-    desc: 'Panel evaluators score against stage rubrics and coordinators lock final marks at the database trigger level.',
-  },
-  {
-    icon: FileSpreadsheet,
-    title: 'One-Click PDF & Excel Reports',
-    desc: 'Export department summaries, project status, overdue defaulters, evaluation sheets, and audit logs instantly.',
-  },
-  {
-    icon: MessageSquare,
-    title: 'Real-Time Chat & Alerts',
-    desc: 'Built-in Socket.IO messaging between teams, guides, and coordinators with instant deadline and evaluation notifications.',
-  },
-  {
-    icon: Globe,
-    title: 'Dedicated Subdomain & Domain',
-    desc: 'Every college gets an isolated workspace at college.apts.app or connects its own custom .edu.np domain.',
-  },
-];
-
-const FAQS = [
-  {
-    q: 'Is each college’s student and evaluation data completely isolated?',
-    a: 'Yes. Every institution gets its own tenant-isolated workspace, scoped authentication, separate Socket.IO channels, and independent departments, batches, and grading rules.',
-  },
-  {
-    q: 'How can colleges in Nepal pay for yearly plans?',
-    a: 'You can pay directly from Admin → Billing & Plan using Khalti, eSewa, Fonepay Dynamic QR, or standard Bank Transfer with instant invoice records.',
-  },
-  {
-    q: 'Can we start free before committing to an annual subscription?',
-    a: 'Yes. Every new college starts with a 30-day Free Pilot supporting up to 100 students and 3 departments — no credit card or advance payment required.',
-  },
-  {
-    q: 'Can we use our own college domain like projects.college.edu.np?',
-    a: 'Yes. Institution Pro and University Enterprise plans include custom domain binding and custom college logo branding.',
-  },
-];
 
 export default function LandingPage() {
   const { isAuthenticated } = useAuthStore();
@@ -300,7 +171,7 @@ export default function LandingPage() {
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {FEATURES.map((feat) => (
+            {SAAS_FEATURES.map((feat) => (
               <div key={feat.title} className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs hover:shadow-md hover:border-indigo-200 transition-all">
                 <div className="h-11 w-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
                   <feat.icon className="h-5 w-5" />
@@ -322,11 +193,7 @@ export default function LandingPage() {
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
-            {[
-              { step: '01', title: 'Register Your College', desc: 'Pick your subdomain (college.apts.app), choose a plan, and create your college admin account in under 2 minutes.' },
-              { step: '02', title: 'Set Up Departments & CSV Import', desc: 'Add departments, batches, semesters, and bulk-import all students and faculty from CSV spreadsheets.' },
-              { step: '03', title: 'Track Reviews & Export Marks', desc: 'Approve teams & abstracts, assign guides, schedule panels, lock final marks, and download PDF/Excel sheets.' },
-            ].map((item) => (
+            {SAAS_HOW_IT_WORKS.map((item) => (
               <div key={item.step} className="relative rounded-2xl border border-slate-200 p-7 bg-slate-50/50">
                 <span className="inline-flex items-center justify-center h-10 w-10 rounded-xl bg-indigo-600 text-white text-sm font-bold mb-4">
                   {item.step}
@@ -419,7 +286,7 @@ export default function LandingPage() {
           </div>
 
           <div className="space-y-3">
-            {FAQS.map((item, idx) => {
+            {SAAS_FAQS.map((item, idx) => {
               const isOpen = openFaq === idx;
               return (
                 <div key={item.q} className="rounded-xl border border-slate-200 bg-white overflow-hidden">

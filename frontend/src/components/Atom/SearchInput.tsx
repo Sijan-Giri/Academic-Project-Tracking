@@ -1,10 +1,8 @@
-import React from 'react';
 import { Search } from 'lucide-react';
 import { cn } from '@/lib';
+import type { SearchInputProps } from '@/types';
 
-export interface SearchInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  onValueChange?: (value: string) => void;
-}
+export type { SearchInputProps };
 
 export default function SearchInput({
   value,

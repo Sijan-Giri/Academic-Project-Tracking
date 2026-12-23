@@ -1,23 +1,12 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { Plus, Calendar, Trash2, CheckCircle, Wifi, WifiOff, MapPin, Users } from 'lucide-react';
 import { format } from 'date-fns';
 import { Button, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, Checkbox, PageHeader, ConfirmDialog, EmptyState, SchedulesSkeleton } from '@/components';
 import { useSchedules } from '@/hooks';
-
-const scheduleSchema = z.object({
-  reviewStageId: z.string().min(1, 'Review stage required'),
-  projectId: z.string().min(1, 'Project required'),
-  scheduledAt: z.string().min(1, 'Date/time required'),
-  venue: z.string().optional(),
-  mode: z.enum(['ONLINE', 'OFFLINE']),
-  notes: z.string().optional(),
-  panelMemberIds: z.array(z.string()).default([]),
-});
-
-type ScheduleForm = z.infer<typeof scheduleSchema>;
+import { reviewScheduleFormSchema } from '@/lib';
+import type { ScheduleForm } from '@/types';
 
 export default function SchedulesPage() {
   const [createOpen, setCreateOpen] = useState(false);
@@ -36,7 +25,7 @@ export default function SchedulesPage() {
   } = useSchedules(stageFilter ? { reviewStageId: stageFilter } : undefined);
 
   const { register, handleSubmit, reset, setValue, watch } = useForm<ScheduleForm>({
-    resolver: zodResolver(scheduleSchema),
+    resolver: zodResolver(reviewScheduleFormSchema),
     defaultValues: { mode: 'OFFLINE', panelMemberIds: [] },
   });
 

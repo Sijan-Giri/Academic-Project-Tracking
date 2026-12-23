@@ -1,4 +1,5 @@
 import { api } from './client';
+import { triggerBlobDownload } from '@/utils';
 import type {
   ApiResponse,
   BillingOverview,
@@ -106,12 +107,5 @@ export const verifyKhaltiPayment = async (pidx: string) => {
 export const downloadInvoicePdf = async (paymentId: string) => {
   const res = await api.get(`/institutions/invoices/${paymentId}/pdf`, { responseType: 'blob' });
   const blob = new Blob([res.data], { type: 'application/pdf' });
-  const url = window.URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `APTS-Invoice-${paymentId.slice(0, 8).toUpperCase()}.pdf`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  window.URL.revokeObjectURL(url);
+  triggerBlobDownload(blob, `APTS-Invoice-${paymentId.slice(0, 8).toUpperCase()}.pdf`);
 };

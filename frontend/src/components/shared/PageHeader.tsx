@@ -1,12 +1,5 @@
-import { ReactNode } from 'react';
 import { cn } from '@/lib';
-
-interface PageHeaderProps {
-  title: string;
-  subtitle?: string;
-  actions?: ReactNode;
-  className?: string;
-}
+import type { PageHeaderProps } from '@/types';
 
 export default function PageHeader({ title, subtitle, actions, className }: PageHeaderProps) {
   return (

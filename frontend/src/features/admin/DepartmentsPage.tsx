@@ -1,22 +1,12 @@
-import { useDepartments } from '@/hooks';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
 import { Plus, Edit, Trash2 } from 'lucide-react';
 
+import { useDepartments } from '@/hooks';
+import { departmentFormSchema } from '@/lib';
 import { PageHeader, DataTable, ConfirmDialog, Button, Badge, Dialog, DialogContent, DialogHeader, DialogTitle, Form, FormControl, FormField, FormItem, FormLabel, FormMessage, Input, Textarea, Switch } from '@/components';
-import type { Department } from '@/types';
-
-const departmentSchema = z.object({
-  name: z.string().min(2, 'Name is required'),
-  code: z.string().max(5, 'Max 5 characters').min(2, 'Code is required').toUpperCase(),
-  description: z.string().optional(),
-  isActive: z.boolean().default(true),
-});
-
-type DepartmentFormValues = z.infer<typeof departmentSchema>;
-
-import { useState } from 'react';
+import type { Department, DepartmentFormValues } from '@/types';
 
 export default function DepartmentsPage() {
   const [createOpen, setCreateOpen] = useState(false);
@@ -57,7 +47,7 @@ export default function DepartmentsPage() {
   };
 
   const form = useForm<DepartmentFormValues>({
-    resolver: zodResolver(departmentSchema),
+    resolver: zodResolver(departmentFormSchema),
     defaultValues: {
       name: '',
       code: '',

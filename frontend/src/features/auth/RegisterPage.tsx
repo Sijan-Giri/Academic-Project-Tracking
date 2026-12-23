@@ -4,21 +4,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from 'react-router-dom';
 import { Mail, Lock, User, Eye, EyeOff, Briefcase, Hash, Phone, Info } from 'lucide-react';
 import { useRegister } from '@/hooks';
-import { z } from 'zod';
+import { facultySignupSchema } from '@/lib';
 import { Button, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components';
-
-const signupSchema = z.object({
-  name: z.string().min(2, 'Name must be at least 2 characters'),
-  email: z.string().email('Invalid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
-  role: z.enum(['FACULTY']).default('FACULTY'),
-  facultyId: z.string().optional(),
-  phone: z.string().optional(),
-  departmentId: z.string().optional(),
-  designation: z.string().optional(),
-});
-
-type SignupForm = z.infer<typeof signupSchema>;
+import type { SignupForm } from '@/types';
 
 export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -26,7 +14,7 @@ export default function RegisterPage() {
   const { departments, register: mutate, isPending } = useRegister();
 
   const { register, handleSubmit, setValue, formState: { errors } } = useForm<SignupForm>({
-    resolver: zodResolver(signupSchema),
+    resolver: zodResolver(facultySignupSchema),
     defaultValues: { role: 'FACULTY' },
   });
 

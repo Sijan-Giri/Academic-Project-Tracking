@@ -1,19 +1,12 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
 import { Save } from 'lucide-react';
 
 import { useSettings } from '@/hooks';
+import { settingsFormSchema } from '@/lib';
+import { DEFAULT_SYSTEM_SETTINGS } from '@/constants';
 import { PageHeader, Button, SettingsSkeleton, Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage, Input } from '@/components';
-
-const settingsSchema = z.object({
-  max_team_size: z.coerce.number().min(1).max(10),
-  min_team_size: z.coerce.number().min(1).max(10),
-  abstract_max_words: z.coerce.number().min(100),
-  plagiarism_threshold: z.coerce.number().min(0).max(100),
-});
-
-type SettingsValues = z.infer<typeof settingsSchema>;
+import type { SettingsValues } from '@/types';
 
 export default function SettingsPage() {
   const { settings, isLoading, updateSetting, isUpdating: isSubmitting } = useSettings();
@@ -26,13 +19,8 @@ export default function SettingsPage() {
   }
 
   const form = useForm<SettingsValues>({
-    resolver: zodResolver(settingsSchema),
-    values: Object.keys(settingsMap).length > 0 ? settingsMap as any : {
-      max_team_size: 4,
-      min_team_size: 2,
-      abstract_max_words: 500,
-      plagiarism_threshold: 15,
-    },
+    resolver: zodResolver(settingsFormSchema),
+    values: Object.keys(settingsMap).length > 0 ? settingsMap as any : { ...DEFAULT_SYSTEM_SETTINGS },
   });
 
   const onSubmit = async (values: SettingsValues) => {
