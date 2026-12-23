@@ -1,4 +1,5 @@
 import prisma from '../../config/database';
+import { requireInstitutionId } from '../../lib/tenant-context';
 import { NotFoundError, ForbiddenError } from '../../shared/errors';
 import { createAuditLog } from '../audit/audit.service';
 import { sendNotification } from '../notifications/notification.service';
@@ -19,14 +20,17 @@ export const createSubmission = async (data: { milestoneId: string; notes?: stri
   const latestVersion = milestone.submissions.length > 0 ? milestone.submissions[0].version : 0;
   const nextVersion = latestVersion + 1;
 
+  const institutionId = requireInstitutionId();
   const submission = await prisma.submission.create({
     data: {
+      institutionId,
       milestoneId: data.milestoneId,
       version: nextVersion,
       notes: data.notes,
       submittedById: userId,
       files: {
         create: files.map(file => ({
+          institutionId,
           originalName: file.originalname,
           storagePath: file.path,
           mimeType: file.mimetype,

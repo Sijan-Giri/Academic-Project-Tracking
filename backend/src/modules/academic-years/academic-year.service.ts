@@ -1,4 +1,5 @@
 import prisma from '../../config/database';
+import { requireInstitutionId } from '../../lib/tenant-context';
 
 export const getAcademicYears = async () => {
   return prisma.academicYear.findMany({
@@ -16,6 +17,7 @@ export const createAcademicYear = async (data: { startYear: number; endYear: num
   return prisma.academicYear.create({
     data: {
       ...data,
+      institutionId: requireInstitutionId(),
       label: `${data.startYear}-${data.endYear}`,
     },
   });

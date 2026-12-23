@@ -15,7 +15,7 @@ export default function Sidebar({ className }: SidebarProps) {
   const { user, clearAuth } = useAuthStore();
   const { close } = useSidebar();
 
-  const isNonAdmin = user && user.role !== 'ADMIN';
+  const isNonAdmin = user && user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN';
   const { unreadCount: unreadChatCount } = useUnreadChatCount({ enabled: !!isNonAdmin });
   const { unreadCount: unreadNotifCount } = useNotifications({ enabled: !!isNonAdmin });
 
@@ -30,9 +30,18 @@ export default function Sidebar({ className }: SidebarProps) {
   return (
     <aside className={cn('flex flex-col bg-card border-r border-border text-foreground shadow-xs', className)}>
       <div className="flex h-16 shrink-0 items-center px-4 overflow-hidden border-b border-border">
-        <div className="flex items-center space-x-3 text-brand">
+        <div className="flex items-center space-x-3 text-brand min-w-0">
           <GraduationCap className="h-7 w-7 shrink-0" />
-          <span className="text-lg font-extrabold tracking-tight text-foreground lg:opacity-0 lg:group-hover:opacity-100 transition-opacity whitespace-nowrap">APTS</span>
+          <div className="min-w-0 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
+            <span className="block text-lg font-extrabold tracking-tight text-foreground truncate">
+              {user?.institution && user.institution.slug !== 'default' ? user.institution.name : 'APTS'}
+            </span>
+            {user?.institution && user.institution.slug !== 'default' && (
+              <span className="block text-[10px] font-medium uppercase tracking-wider text-muted-foreground truncate">
+                {user.institution.plan} · {user.institution.status}
+              </span>
+            )}
+          </div>
         </div>
       </div>
       

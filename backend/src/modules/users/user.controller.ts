@@ -37,8 +37,8 @@ export const updateUser = async (req: AuthRequest, res: Response) => {
 };
 
 export const deleteUser = async (req: AuthRequest, res: Response) => {
-  const data = await userService.deleteUser(req.params.id);
-  sendSuccess(res, data, 'User deleted successfully');
+  const data = await userService.deleteUser(req.params.id, req.user?.userId);
+  sendSuccess(res, data, 'User removed successfully');
 };
 
 export const activateUser = async (req: AuthRequest, res: Response) => {
@@ -54,4 +54,32 @@ export const deactivateUser = async (req: AuthRequest, res: Response) => {
 export const getUserActivity = async (req: AuthRequest, res: Response) => {
   const data = await userService.getUserActivity(req.params.id);
   sendSuccess(res, data);
+};
+
+const parseCsvBuffer = (buffer: Buffer): Record<string, string>[] => {
+  const csv = buffer.toString('utf-8').replace(/^\uFEFF/, '');
+  const lines = csv.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (lines.length < 2) return [];
+  const headers = lines[0].split(',').map((h) => h.trim());
+  return lines.slice(1).map((line) => {
+    const values = line.split(',').map((v) => v.trim());
+    return headers.reduce((obj: Record<string, string>, h, i) => {
+      obj[h] = values[i] ?? '';
+      return obj;
+    }, {});
+  });
+};
+
+export const bulkImportStudents = async (req: AuthRequest, res: Response) => {
+  if (!req.file) throw new Error('CSV file is required');
+  const rows = parseCsvBuffer(req.file.buffer);
+  const data = await userService.bulkImportStudents(rows, req.body.departmentId || '', req.body.batchId);
+  sendSuccess(res, data, `Imported ${data.successCount} students`);
+};
+
+export const bulkImportFaculty = async (req: AuthRequest, res: Response) => {
+  if (!req.file) throw new Error('CSV file is required');
+  const rows = parseCsvBuffer(req.file.buffer);
+  const data = await userService.bulkImportFaculty(rows, req.body.departmentId);
+  sendSuccess(res, data, `Imported ${data.successCount} faculty members`);
 };

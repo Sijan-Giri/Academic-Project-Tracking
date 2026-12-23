@@ -28,6 +28,7 @@ export const TEAM_STATUS_CONFIG: Record<string, { label: string; className: stri
 };
 
 export const ROLE_LABELS: Record<string, string> = {
+  SUPER_ADMIN: 'Super Admin',
   ADMIN: 'Administrator',
   COORDINATOR: 'Coordinator / HOD',
   FACULTY: 'Faculty / Guide',

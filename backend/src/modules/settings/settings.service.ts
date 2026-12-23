@@ -1,23 +1,26 @@
 import prisma from '../../config/database';
 import { createAuditLog } from '../audit/audit.service';
 import { AuditAction } from '@prisma/client';
+import { requireInstitutionId } from '../../lib/tenant-context';
 
 export const getAllSettings = async () => {
   return prisma.settings.findMany();
 };
 
 export const getSetting = async (key: string) => {
-  return prisma.settings.findUnique({ where: { key } });
+  const institutionId = requireInstitutionId();
+  return prisma.settings.findUnique({ where: { institutionId_key: { institutionId, key } } });
 };
 
 export const updateSetting = async (key: string, value: string, userId?: string) => {
-  const oldSetting = await prisma.settings.findUnique({ where: { key } });
+  const institutionId = requireInstitutionId();
+  const oldSetting = await prisma.settings.findUnique({ where: { institutionId_key: { institutionId, key } } });
   const newSetting = await prisma.settings.upsert({
-    where: { key },
+    where: { institutionId_key: { institutionId, key } },
     update: { value },
-    create: { key, value },
+    create: { institutionId, key, value },
   });
-  
+
   if (userId) {
     await createAuditLog({
       userId,

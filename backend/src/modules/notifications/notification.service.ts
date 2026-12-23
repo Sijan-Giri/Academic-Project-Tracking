@@ -2,6 +2,7 @@ import { NotificationType } from '@prisma/client';
 import prisma from '../../config/database';
 import { sendEmail } from '../../config/mailer';
 import { emitToUser } from '../../config/socket';
+import { requireInstitutionId } from '../../lib/tenant-context';
 
 export const sendNotification = async (
   userId: string,
@@ -11,7 +12,7 @@ export const sendNotification = async (
   relatedProjectId?: string
 ) => {
   const notification = await prisma.notification.create({
-    data: { userId, title, message, type, relatedProjectId },
+    data: { institutionId: requireInstitutionId(), userId, title, message, type, relatedProjectId },
   });
 
   try {

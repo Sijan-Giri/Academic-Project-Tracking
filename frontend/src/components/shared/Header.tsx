@@ -20,7 +20,7 @@ export default function Header({ className }: HeaderProps) {
   const navigate = useNavigate();
 
   const isStudent = user?.role === 'STUDENT';
-  const isNonAdmin = user && user.role !== 'ADMIN';
+  const isNonAdmin = user && user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN';
   const { currentProject } = useMyProjects(isStudent);
   const { team: currentTeam } = useMyTeam(isStudent);
   const { unreadCount: unreadChatCount } = useUnreadChatCount({ enabled: !!isNonAdmin });

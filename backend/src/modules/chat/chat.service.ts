@@ -1,5 +1,6 @@
 import { Role } from '@prisma/client';
 import prisma from '../../config/database';
+import { requireInstitutionId } from '../../lib/tenant-context';
 import { ForbiddenError, NotFoundError } from '../../shared/errors';
 
 const ADMIN_ROLE: Role = 'ADMIN';
@@ -65,12 +66,13 @@ export const getOrCreateConversation = async (callerId: string, otherUserId: str
     }
   }
 
+  const institutionId = requireInstitutionId();
   const conversation = await prisma.$transaction(async (tx) => {
-    const conv = await tx.conversation.create({ data: {} });
+    const conv = await tx.conversation.create({ data: { institutionId } });
     await tx.conversationParticipant.createMany({
       data: [
-        { conversationId: conv.id, userId: callerId },
-        { conversationId: conv.id, userId: otherUserId },
+        { institutionId, conversationId: conv.id, userId: callerId },
+        { institutionId, conversationId: conv.id, userId: otherUserId },
       ],
     });
     return conv;
@@ -178,7 +180,7 @@ export const sendMessage = async (
   if (!participant) throw new ForbiddenError('You are not a participant in this conversation');
 
   return prisma.message.create({
-    data: { conversationId, senderId, content },
+    data: { institutionId: requireInstitutionId(), conversationId, senderId, content },
     include: {
       sender: { select: { id: true, name: true, role: true } },
     },

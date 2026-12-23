@@ -1,22 +1,34 @@
 import { z } from 'zod';
 import { Role } from '@prisma/client';
 
+const optionalString = z
+  .string()
+  .trim()
+  .optional()
+  .transform((val) => (val && val.length > 0 ? val : undefined));
+
 export const createUserSchema = z.object({
-  name: z.string().min(2),
-  email: z.string().email(),
+  name: z.string().trim().min(2, 'Name must be at least 2 characters'),
+  email: z.string().trim().email('Invalid email address').toLowerCase(),
+  password: z
+    .string()
+    .optional()
+    .transform((val) => (val && val.length > 0 ? val : undefined))
+    .refine((val) => val === undefined || val.length >= 6, 'Password must be at least 6 characters'),
   role: z.nativeEnum(Role),
-  phone: z.string().optional(),
-  departmentId: z.string().uuid().optional(),
-  batchId: z.string().uuid().optional(),
-  studentId: z.string().optional(),
-  facultyId: z.string().optional(),
-  designation: z.string().optional(),
-  specialization: z.string().optional(),
+  phone: optionalString,
+  departmentId: optionalString,
+  batchId: optionalString,
+  semesterId: optionalString,
+  studentId: optionalString,
+  facultyId: optionalString,
+  designation: optionalString,
+  specialization: optionalString,
 });
 
 export const updateUserSchema = z.object({
-  name: z.string().min(2).optional(),
-  phone: z.string().optional(),
-  designation: z.string().optional(),
-  specialization: z.string().optional(),
+  name: z.string().trim().min(2).optional(),
+  phone: optionalString,
+  designation: optionalString,
+  specialization: optionalString,
 });

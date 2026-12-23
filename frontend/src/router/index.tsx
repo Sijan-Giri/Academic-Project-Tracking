@@ -1,8 +1,9 @@
 import { lazy, Suspense } from 'react';
-import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { createBrowserRouter } from 'react-router-dom';
 import DashboardLayout from '@/layouts/DashboardLayout';
 import AuthLayout from '@/layouts/AuthLayout';
 import RoleGuard from '@/layouts/RoleGuard';
+import RouteErrorBoundary from '@/components/shared/RouteErrorBoundary';
 
 import {
   DashboardSkeleton,
@@ -20,8 +21,13 @@ import {
   CardsGridSkeleton,
 } from '@/components/shared/Skeletons';
 
+const LandingPage = lazy(() => import('@/features/saas/LandingPage'));
+const OnboardingWizardPage = lazy(() => import('@/features/saas/OnboardingWizardPage'));
 const LoginPage = lazy(() => import('@/features/auth/LoginPage'));
 const RegisterPage = lazy(() => import('@/features/auth/RegisterPage'));
+const ForgotPasswordPage = lazy(() => import('@/features/auth/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('@/features/auth/ResetPasswordPage'));
+const SuperAdminConsolePage = lazy(() => import('@/features/super-admin/SuperAdminConsolePage'));
 
 const DashboardIndex = lazy(() => import('@/features/dashboard/DashboardIndex'));
 
@@ -32,6 +38,7 @@ const SemestersPage = lazy(() => import('@/features/admin/SemestersPage'));
 const UsersPage = lazy(() => import('@/features/admin/UsersPage'));
 const ReviewTemplatesPage = lazy(() => import('@/features/admin/ReviewTemplatesPage'));
 const SettingsPage = lazy(() => import('@/features/admin/SettingsPage'));
+const BillingPage = lazy(() => import('@/features/admin/BillingPage'));
 const AuditLogPage = lazy(() => import('@/features/admin/AuditLogPage'));
 
 const CoordProjectsPage = lazy(() => import('@/features/coordinator/ProjectsPage'));
@@ -66,23 +73,56 @@ const wrap = (component: React.ReactNode, skeleton: React.ReactNode = <PageSkele
 
 export const router = createBrowserRouter([
   {
+    path: '/',
+    element: wrap(<LandingPage />),
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
     path: '/login',
     element: <AuthLayout>{wrap(<LoginPage />, <FormSkeleton />)}</AuthLayout>,
+    errorElement: <RouteErrorBoundary />,
   },
   {
     path: '/register',
     element: <AuthLayout>{wrap(<RegisterPage />, <FormSkeleton />)}</AuthLayout>,
+    errorElement: <RouteErrorBoundary />,
   },
   {
     path: '/signup',
     element: <AuthLayout>{wrap(<RegisterPage />, <FormSkeleton />)}</AuthLayout>,
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
+    path: '/forgot-password',
+    element: <AuthLayout>{wrap(<ForgotPasswordPage />, <FormSkeleton />)}</AuthLayout>,
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
+    path: '/reset-password',
+    element: <AuthLayout>{wrap(<ResetPasswordPage />, <FormSkeleton />)}</AuthLayout>,
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
+    path: '/register-institution',
+    element: wrap(<OnboardingWizardPage />),
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
+    path: '/get-started',
+    element: wrap(<OnboardingWizardPage />),
+    errorElement: <RouteErrorBoundary />,
   },
   {
     element: <RoleGuard />,
+    errorElement: <RouteErrorBoundary />,
     children: [{
       element: <DashboardLayout />,
+      errorElement: <RouteErrorBoundary />,
       children: [
         { path: '/dashboard', element: wrap(<DashboardIndex />, <DashboardSkeleton />) },
+        { element: <RoleGuard allowedRoles={['SUPER_ADMIN']} />, children: [
+          { path: '/super-admin', element: wrap(<SuperAdminConsolePage />, <DashboardSkeleton />) },
+        ]},
         { path: '/profile', element: wrap(<ProfilePage />, <FormSkeleton />) },
         { path: '/notifications', element: wrap(<NotificationsPage />, <TableSkeleton rows={6} cols={4} />) },
         { path: '/announcements', element: wrap(<AnnouncementsPage />, <CardsGridSkeleton />) },
@@ -96,6 +136,7 @@ export const router = createBrowserRouter([
           { path: '/admin/users', element: wrap(<UsersPage />, <TableSkeleton rows={7} cols={5} />) },
           { path: '/admin/review-templates', element: wrap(<ReviewTemplatesPage />, <TableSkeleton rows={5} cols={4} />) },
           { path: '/admin/settings', element: wrap(<SettingsPage />, <SettingsSkeleton />) },
+          { path: '/admin/billing', element: wrap(<BillingPage />, <SettingsSkeleton />) },
           { path: '/admin/audit', element: wrap(<AuditLogPage />, <TableSkeleton rows={8} cols={6} />) },
         ]},
         
@@ -137,6 +178,5 @@ export const router = createBrowserRouter([
       ],
     }],
   },
-  { path: '/', element: <Navigate to="/dashboard" replace /> },
   { path: '*', element: wrap(<NotFoundPage />) },
 ]);

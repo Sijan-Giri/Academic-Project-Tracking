@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'; import { useNavigate } from
 import { useAuthStore } from '@/store/auth.store';
 import { ROUTES } from '@/constants';
 import { login } from '@/api';
+import { setActiveInstitutionSlug } from '@/lib/tenant';
 
 export function useLogin() {
   const navigate = useNavigate();
@@ -13,6 +14,9 @@ export function useLogin() {
       const user = response?.user || response?.data?.user;
       const accessToken = response?.accessToken || response?.data?.accessToken;
       if (user) {
+        if (user.institution?.slug) {
+          setActiveInstitutionSlug(user.institution.slug);
+        }
         setAuth(user, accessToken || null);
         toast.success(`Welcome back, ${user.name}!`);
         navigate(ROUTES.DASHBOARD, { replace: true });

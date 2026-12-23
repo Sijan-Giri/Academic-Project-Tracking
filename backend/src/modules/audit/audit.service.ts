@@ -1,5 +1,6 @@
 import { AuditAction } from '@prisma/client';
 import prisma from '../../config/database';
+import { DEFAULT_INSTITUTION_ID, getCurrentInstitutionId } from '../../lib/tenant-context';
 
 interface AuditData {
   userId?: string;
@@ -15,6 +16,7 @@ interface AuditData {
 export const createAuditLog = async (data: AuditData): Promise<void> => {
   await prisma.auditLog.create({
     data: {
+      institutionId: getCurrentInstitutionId() ?? DEFAULT_INSTITUTION_ID,
       userId: data.userId,
       action: data.action,
       entityType: data.entityType,

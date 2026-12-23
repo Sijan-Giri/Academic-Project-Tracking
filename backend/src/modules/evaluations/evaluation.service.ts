@@ -3,6 +3,7 @@ import { AuditAction } from '@prisma/client';
 import { NotFoundError, ConflictError, ForbiddenError } from '../../shared/errors';
 import { createAuditLog } from '../audit/audit.service';
 import { sendNotification } from '../notifications/notification.service';
+import { requireInstitutionId } from '../../lib/tenant-context';
 
 const getGrade = (percentage: number): string => {
   if (percentage >= 90) return 'A+';
@@ -119,8 +120,10 @@ export const evaluationService = {
       return updated;
     }
 
+    const institutionId = requireInstitutionId();
     const evaluation = await prisma.evaluation.create({
       data: {
+        institutionId,
         projectId: data.projectId,
         reviewStageId: data.reviewStageId,
         evaluatorId: profile.id,
@@ -129,6 +132,7 @@ export const evaluationService = {
         feedback: data.feedback,
         scores: {
           create: data.scores.map((s: any) => ({
+            institutionId,
             criteriaId: s.criteriaId,
             marks: Number(s.marks),
             remarks: s.remarks,
@@ -175,11 +179,12 @@ export const evaluationService = {
     
     for (const c of criteria) maxTotalMarks += Number(c.maxMarks);
 
+    const institutionId = requireInstitutionId();
     const updatedScores = data.scores || [];
     for (const score of updatedScores) {
       await prisma.evaluationScore.upsert({
         where: { evaluationId_criteriaId: { evaluationId: id, criteriaId: score.criteriaId } },
-        create: { evaluationId: id, criteriaId: score.criteriaId, marks: score.marks, remarks: score.remarks },
+        create: { institutionId, evaluationId: id, criteriaId: score.criteriaId, marks: score.marks, remarks: score.remarks },
         update: { marks: score.marks, remarks: score.remarks }
       });
     }

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'; import { useForm } from 'react-hook-form'; import { zodResolver } from '@hookform/resolvers/zod'; import { useNavigate, useSearchParams, Link } from 'react-router-dom'; import { Mail, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react'; import { useLogin } from '@/hooks'; import toast from 'react-hot-toast'; import { z } from 'zod'; import { Button, Input, Label } from '@/components'; import { loginSchema } from '@/lib';
+import { useState, useEffect } from 'react'; import { useForm } from 'react-hook-form'; import { zodResolver } from '@hookform/resolvers/zod'; import { useNavigate, useSearchParams, Link } from 'react-router-dom'; import { Mail, Lock, Eye, EyeOff, AlertCircle, Building2 } from 'lucide-react'; import { useLogin, useInstitution } from '@/hooks'; import toast from 'react-hot-toast'; import { z } from 'zod'; import { Button, Input, Label } from '@/components'; import { loginSchema } from '@/lib'; import { getSubdomainFromLocation, setActiveInstitutionSlug } from '@/lib/tenant'; import { ROUTES } from '@/constants';
  
 import { useAuthStore } from '@/store';
 import { refreshToken, getMe } from '@/api';
@@ -61,12 +61,28 @@ export default function LoginPage() {
   });
 
   const { login: mutate, isPending } = useLogin();
+  const isSubdomain = !!getSubdomainFromLocation();
+  const { institution } = useInstitution({ enabled: isSubdomain });
+  const scopedInstitution = isSubdomain && institution && institution.slug !== 'default' ? institution : null;
+
+  useEffect(() => {
+    // Clear any stale localhost tenant slug when visiting the generic login page
+    if (!isSubdomain && !useAuthStore.getState().isAuthenticated) {
+      setActiveInstitutionSlug(null);
+    }
+  }, [isSubdomain]);
 
   return (
     <div className="w-full">
       <div className="mb-6">
+        {scopedInstitution && (
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 mb-3 rounded-full bg-brand-subtle border border-brand text-brand text-xs font-semibold">
+            <Building2 className="h-3.5 w-3.5" />
+            <span>{scopedInstitution.name}</span>
+          </div>
+        )}
         <h2 className="text-3xl font-bold text-white mb-2">Welcome back</h2>
-        <p className="text-dark-muted">Sign in to your APTS account</p>
+        <p className="text-dark-muted">Sign in to your {scopedInstitution ? scopedInstitution.name : 'APTS'} account</p>
       </div>
 
       {isSessionExpired && (
@@ -86,7 +102,12 @@ export default function LoginPage() {
           {errors.email && <p className="text-danger text-xs">{errors.email.message}</p>}
         </div>
         <div className="space-y-2">
-          <Label htmlFor="login-password" className="label-dark">Password</Label>
+          <div className="flex items-center justify-between">
+            <Label htmlFor="login-password" className="label-dark">Password</Label>
+            <Link to={ROUTES.FORGOT_PASSWORD} className="text-xs text-brand hover:underline font-medium">
+              Forgot password?
+            </Link>
+          </div>
           <div className="relative">
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-dark-muted" />
             <Input id="login-password" {...register('password')} type={showPassword ? 'text' : 'password'} placeholder="••••••••" className="pl-10 pr-10 input-dark focus-visible:ring-brand" />
@@ -102,8 +123,14 @@ export default function LoginPage() {
       </form>
       <p className="mt-6 text-center text-sm text-dark-muted">
         Faculty member?{' '}
-        <Link to="/register" className="text-brand font-semibold underline">
+        <Link to={ROUTES.REGISTER} className="text-brand font-semibold underline">
           Create a faculty account
+        </Link>
+      </p>
+      <p className="mt-2 text-center text-sm text-dark-muted">
+        New college or university?{' '}
+        <Link to={ROUTES.REGISTER_INSTITUTION} className="text-brand font-semibold underline">
+          Register your institution
         </Link>
       </p>
       <p className="mt-2 text-center text-xs text-dark-muted">

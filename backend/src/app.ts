@@ -6,7 +6,10 @@ import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
 import path from 'path';
 import { env } from './config/env';
+import { basePrisma } from './config/database';
 import { errorHandler } from './middleware/error.middleware';
+import { tenantMiddleware } from './middleware/tenant.middleware';
+import { requireActiveSubscription } from './middleware/subscription.middleware';
 import { globalLimiter, authLimiter, uploadLimiter } from './middleware/rate-limit.middleware';
 import compression from 'compression';
 
@@ -30,8 +33,11 @@ import announcementsRouter from './modules/announcements/announcement.router';
 import reportsRouter from './modules/reports/report.router';
 import settingsRouter from './modules/settings/settings.router';
 import chatRouter from './modules/chat/chat.router';
+import institutionsRouter from './modules/institutions/institution.router';
+import superAdminRouter from './modules/super-admin/super-admin.router';
 
 const app = express();
+app.set('trust proxy', 1);
 
 const allowedOrigins = (env.CORSORIGIN || 'http://localhost:5173').split(',').map(o => o.trim());
 
@@ -52,11 +58,12 @@ app.use(cors({
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'Cookie'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'Cookie', 'X-Institution-Slug'],
 }));
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(compression()); // gzip/brotli compression for all responses
-app.use(morgan(':method :url :status :res[content-length] - :response-time ms'));
+morgan.token('tenant', (req: any) => req.institution?.slug || '-');
+app.use(morgan(':method :url :status [tenant=:tenant] :res[content-length] - :response-time ms'));
 app.use(express.json({ limit: '10mb' }));
 app.use(cookieParser());
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
@@ -66,8 +73,12 @@ app.use(globalLimiter);
 app.use('/api/auth/login', authLimiter);
 app.use('/api/auth/signup', authLimiter);
 app.use('/api/auth/refresh', authLimiter);
+app.use('/api/auth/forgot-password', authLimiter);
+app.use('/api/auth/reset-password', authLimiter);
+app.use('/api/institutions/register', authLimiter);
 
 app.use('/api/auth/bulk-import', uploadLimiter);
+app.use('/api/users/bulk-import', uploadLimiter);
 app.use('/api/submissions', uploadLimiter);
 
 // Cache-Control for rarely-changing reference data
@@ -86,7 +97,12 @@ app.use((req, res, next) => {
   next();
 });
 
+app.use('/api', tenantMiddleware);
+app.use('/api', requireActiveSubscription);
+
 app.use('/api/auth', authRouter);
+app.use('/api/institutions', institutionsRouter);
+app.use('/api/super-admin', superAdminRouter);
 app.use('/api/departments', departmentsRouter);
 app.use('/api/academic-years', academicYearsRouter);
 app.use('/api/batches', batchesRouter);
@@ -108,7 +124,24 @@ app.use('/api/settings', settingsRouter);
 app.use('/api/audit', auditRouter);
 app.use('/api/chat', chatRouter);
 
-app.get('/health', (_req, res) => res.json({ status: 'ok', timestamp: new Date().toISOString() }));
+app.get('/health', async (_req, res) => {
+  try {
+    await basePrisma.$queryRawUnsafe('SELECT 1');
+    res.json({
+      status: 'ok',
+      database: 'connected',
+      uptimeSeconds: Math.round(process.uptime()),
+      timestamp: new Date().toISOString(),
+    });
+  } catch (err: any) {
+    res.status(503).json({
+      status: 'degraded',
+      database: 'disconnected',
+      error: err?.message || 'Database check failed',
+      timestamp: new Date().toISOString(),
+    });
+  }
+});
 
 import { createServer } from 'http';
 import { initSocket } from './config/socket';

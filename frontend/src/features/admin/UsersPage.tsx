@@ -2,15 +2,20 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Plus, Upload, Search, Power, PowerOff } from 'lucide-react';
+import { Plus, Upload, Search, Power, PowerOff, Trash2, Download } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
 
 import { useUsers } from '@/hooks';
-import { PageHeader, DataTable, Button, Badge, Dialog, DialogContent, DialogHeader, DialogTitle, Form, FormControl, FormField, FormItem, FormLabel, FormMessage, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components';
+import { useAuthStore } from '@/store';
+import { bulkImportStudents, bulkImportFaculty } from '@/api';
+import { PageHeader, DataTable, ConfirmDialog, Button, Badge, Dialog, DialogContent, DialogHeader, DialogTitle, Form, FormControl, FormField, FormItem, FormLabel, FormMessage, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Tabs, TabsList, TabsTrigger, TabsContent } from '@/components';
 import { ROLE_OPTIONS } from '@/constants';
 
 const userSchema = z.object({
   name: z.string().min(2, 'Name is required'),
   email: z.string().email('Invalid email'),
+  password: z.string().optional().refine((v) => !v || v.length >= 6, 'Password must be at least 6 characters'),
   role: z.enum(['ADMIN', 'COORDINATOR', 'FACULTY', 'PANEL', 'STUDENT']),
   studentId: z.string().optional(),
   batchId: z.string().optional(),
@@ -27,7 +32,15 @@ export default function UsersPage() {
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('ALL');
   const [createOpen, setCreateOpen] = useState(false);
-  const [_importOpen, setImportOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [importTab, setImportTab] = useState<'students' | 'faculty'>('students');
+  const [importTargetId, setImportTargetId] = useState('');
+  const [importFile, setImportFile] = useState<File | null>(null);
+  const [isImporting, setIsImporting] = useState(false);
+  const [importSummary, setImportSummary] = useState<{ successCount: number; errors: string[] } | null>(null);
+  const [deleteItem, setDeleteItem] = useState<any>(null);
+  const currentUser = useAuthStore((s) => s.user);
+  const queryClient = useQueryClient();
 
   const {
     users,
@@ -35,13 +48,24 @@ export default function UsersPage() {
     batches,
     isLoading,
     createUser,
+    deleteUser,
     toggleUserStatus,
     isSubmitting,
   } = useUsers({ role: roleFilter === 'ALL' ? undefined : roleFilter, search });
 
   const form = useForm<UserFormValues>({
     resolver: zodResolver(userSchema),
-    defaultValues: { name: '', email: '', role: 'STUDENT' },
+    defaultValues: {
+      name: '',
+      email: '',
+      password: '',
+      role: 'STUDENT',
+      studentId: '',
+      batchId: '',
+      facultyId: '',
+      departmentId: '',
+      designation: '',
+    },
   });
 
   const watchRole = form.watch('role');
@@ -52,6 +76,71 @@ export default function UsersPage() {
       setCreateOpen(false);
       form.reset();
     } catch (_) {}
+  };
+
+  const handleDelete = async () => {
+    if (!deleteItem) return;
+    try {
+      await deleteUser(deleteItem.id);
+      setDeleteItem(null);
+    } catch (_) {}
+  };
+
+  const downloadSampleCsv = (kind: 'students' | 'faculty') => {
+    const csv =
+      kind === 'students'
+        ? 'name,email,studentId\nAarav Sharma,aarav@college.edu.np,CS2026001\nPriya Thapa,priya@college.edu.np,CS2026002\n'
+        : 'name,email,facultyId,designation,specialization\nDr. Ramesh Adhikari,ramesh@college.edu.np,FAC101,Associate Professor,AI & ML\n';
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `apts-sample-${kind}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleBulkImport = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!importFile) {
+      toast.error('Please select a CSV file');
+      return;
+    }
+    if (!importTargetId) {
+      toast.error(importTab === 'students' ? 'Please select a batch' : 'Please select a department');
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', importFile);
+    if (importTab === 'students') {
+      formData.append('batchId', importTargetId);
+    } else {
+      formData.append('departmentId', importTargetId);
+    }
+
+    setIsImporting(true);
+    setImportSummary(null);
+    try {
+      const res: any =
+        importTab === 'students'
+          ? await bulkImportStudents(formData)
+          : await bulkImportFaculty(formData);
+      const data = res?.data || res;
+      setImportSummary({
+        successCount: data?.successCount ?? 0,
+        errors: data?.errors ?? [],
+      });
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+      queryClient.invalidateQueries({ queryKey: ['institution-billing'] });
+      toast.success(`Imported ${data?.successCount ?? 0} ${importTab}`);
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Bulk CSV import failed');
+    } finally {
+      setIsImporting(false);
+    }
   };
 
   const columns = [
@@ -79,13 +168,31 @@ export default function UsersPage() {
     {
       id: 'actions',
       header: 'Actions',
-      cell: ({ row }: any) => (
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" onClick={() => toggleUserStatus({ id: row.original.id, isActive: row.original.isActive })}>
-            {row.original.isActive ? <PowerOff className="w-4 h-4 text-warning" /> : <Power className="w-4 h-4 text-success" />}
-          </Button>
-        </div>
-      ),
+      cell: ({ row }: any) => {
+        const isSelf = row.original.id === currentUser?.id;
+        return (
+          <div className="flex items-center gap-1">
+            <Button
+              variant="ghost"
+              size="icon"
+              disabled={isSelf}
+              title={row.original.isActive ? 'Deactivate user' : 'Activate user'}
+              onClick={() => toggleUserStatus({ id: row.original.id, isActive: row.original.isActive })}
+            >
+              {row.original.isActive ? <PowerOff className="w-4 h-4 text-warning" /> : <Power className="w-4 h-4 text-success" />}
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              disabled={isSelf}
+              title={isSelf ? 'You cannot remove your own account' : 'Remove user'}
+              onClick={() => setDeleteItem(row.original)}
+            >
+              <Trash2 className="w-4 h-4 text-danger" />
+            </Button>
+          </div>
+        );
+      },
     },
   ];
 
@@ -101,7 +208,7 @@ export default function UsersPage() {
             <Button variant="outline" onClick={() => setImportOpen(true)} className="border-white/10">
               <Upload className="w-4 h-4 mr-2" /> Bulk Import
             </Button>
-            <Button onClick={() => setCreateOpen(true)} className="btn-primary">
+            <Button onClick={() => { form.reset(); setCreateOpen(true); }} className="btn-primary">
               <Plus className="w-4 h-4 mr-2" /> Add User
             </Button>
           </div>
@@ -158,43 +265,59 @@ export default function UsersPage() {
                 )} />
               </div>
 
-              <FormField control={form.control} name="role" render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Role</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger className="bg-card border-border"><SelectValue placeholder="Select role" /></SelectTrigger>
-                    </FormControl>
-                    <SelectContent className="bg-card border-border">
-                      <SelectItem value="STUDENT">Student</SelectItem>
-                      <SelectItem value="FACULTY">Faculty</SelectItem>
-                      <SelectItem value="COORDINATOR">Coordinator</SelectItem>
-                      <SelectItem value="ADMIN">Admin</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )} />
+              <div className="grid grid-cols-2 gap-4">
+                <FormField control={form.control} name="role" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Role</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger className="bg-card border-border"><SelectValue placeholder="Select role" /></SelectTrigger>
+                      </FormControl>
+                      <SelectContent className="bg-card border-border">
+                        <SelectItem value="STUDENT">Student</SelectItem>
+                        <SelectItem value="FACULTY">Faculty</SelectItem>
+                        <SelectItem value="COORDINATOR">Coordinator</SelectItem>
+                        <SelectItem value="PANEL">Panel</SelectItem>
+                        <SelectItem value="ADMIN">Admin</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <FormField control={form.control} name="password" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Password <span className="text-xs text-muted-foreground font-normal">(Default: Password@123)</span></FormLabel>
+                    <FormControl><Input type="password" placeholder="Optional" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+              </div>
 
               {watchRole === 'STUDENT' && (
                 <div className="grid grid-cols-2 gap-4">
                   <FormField control={form.control} name="studentId" render={({ field }) => (
                     <FormItem>
                       <FormLabel>Student ID (Roll No)</FormLabel>
-                      <FormControl><Input className="bg-card border-border" {...field} /></FormControl>
+                      <FormControl><Input className="bg-card border-border" placeholder="e.g. CS2026001" {...field} /></FormControl>
+                      <FormMessage />
                     </FormItem>
                   )} />
                   <FormField control={form.control} name="batchId" render={({ field }) => (
                     <FormItem>
                       <FormLabel>Batch</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select onValueChange={field.onChange} value={field.value || ''}>
                         <FormControl>
                           <SelectTrigger className="bg-card border-border"><SelectValue placeholder="Select batch" /></SelectTrigger>
                         </FormControl>
                         <SelectContent className="bg-card border-border">
-                          {batches?.map(b => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}
+                          {batches?.length === 0 ? (
+                            <SelectItem value="__empty" disabled>No batches available</SelectItem>
+                          ) : (
+                            batches?.map(b => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)
+                          )}
                         </SelectContent>
                       </Select>
+                      <FormMessage />
                     </FormItem>
                   )} />
                 </div>
@@ -205,20 +328,26 @@ export default function UsersPage() {
                   <FormField control={form.control} name="departmentId" render={({ field }) => (
                     <FormItem>
                       <FormLabel>Department</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select onValueChange={field.onChange} value={field.value || ''}>
                         <FormControl>
                           <SelectTrigger className="bg-card border-border"><SelectValue placeholder="Select department" /></SelectTrigger>
                         </FormControl>
                         <SelectContent className="bg-card border-border">
-                          {departments?.map(d => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}
+                          {departments?.length === 0 ? (
+                            <SelectItem value="__empty" disabled>No departments available</SelectItem>
+                          ) : (
+                            departments?.map(d => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)
+                          )}
                         </SelectContent>
                       </Select>
+                      <FormMessage />
                     </FormItem>
                   )} />
                   <FormField control={form.control} name="designation" render={({ field }) => (
                     <FormItem>
                       <FormLabel>Designation</FormLabel>
-                      <FormControl><Input className="bg-card border-border" {...field} /></FormControl>
+                      <FormControl><Input className="bg-card border-border" placeholder="e.g. Assistant Professor" {...field} /></FormControl>
+                      <FormMessage />
                     </FormItem>
                   )} />
                 </div>
@@ -230,6 +359,120 @@ export default function UsersPage() {
               </div>
             </form>
           </Form>
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmDialog
+        open={!!deleteItem}
+        onOpenChange={(open) => !open && setDeleteItem(null)}
+        title="Remove User"
+        description={`Are you sure you want to permanently remove "${deleteItem?.name}" (${deleteItem?.email})? This action cannot be undone.`}
+        onConfirm={handleDelete}
+        confirmText="Remove"
+        loadingLabel="Removing..."
+        isLoading={isSubmitting}
+        variant="danger"
+      />
+
+      <Dialog
+        open={importOpen}
+        onOpenChange={(open) => {
+          setImportOpen(open);
+          if (!open) {
+            setImportFile(null);
+            setImportSummary(null);
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-[520px]">
+          <DialogHeader>
+            <DialogTitle>Bulk CSV Import</DialogTitle>
+          </DialogHeader>
+
+          <Tabs
+            value={importTab}
+            onValueChange={(v) => {
+              setImportTab(v as 'students' | 'faculty');
+              setImportTargetId('');
+              setImportSummary(null);
+            }}
+          >
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="students">Import Students</TabsTrigger>
+              <TabsTrigger value="faculty">Import Faculty</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value={importTab} className="pt-4">
+              <form onSubmit={handleBulkImport} className="space-y-4">
+                <div className="flex items-center justify-between rounded-lg bg-secondary/50 border border-border p-3 text-xs">
+                  <span className="text-muted-foreground">
+                    Required columns:{' '}
+                    <code className="font-mono text-foreground">
+                      {importTab === 'students' ? 'name,email,studentId' : 'name,email,facultyId,designation'}
+                    </code>
+                  </span>
+                  <Button type="button" variant="outline" size="sm" onClick={() => downloadSampleCsv(importTab)}>
+                    <Download className="w-3.5 h-3.5 mr-1" /> Sample CSV
+                  </Button>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label>{importTab === 'students' ? 'Target Batch' : 'Target Department'}</Label>
+                  <Select value={importTargetId} onValueChange={setImportTargetId}>
+                    <SelectTrigger className="bg-card border-border">
+                      <SelectValue placeholder={importTab === 'students' ? 'Select batch' : 'Select department'} />
+                    </SelectTrigger>
+                    <SelectContent className="bg-card border-border">
+                      {importTab === 'students'
+                        ? batches.map((b) => (
+                            <SelectItem key={b.id} value={b.id}>
+                              {b.name}
+                            </SelectItem>
+                          ))
+                        : departments.map((d) => (
+                            <SelectItem key={d.id} value={d.id}>
+                              {d.name} ({d.code})
+                            </SelectItem>
+                          ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label>CSV File</Label>
+                  <Input
+                    type="file"
+                    accept=".csv,text/csv"
+                    onChange={(e) => setImportFile(e.target.files?.[0] || null)}
+                  />
+                </div>
+
+                {importSummary && (
+                  <div className="rounded-lg border border-border bg-secondary/40 p-3 space-y-2 text-xs">
+                    <p className="font-semibold text-success">
+                      Successfully imported {importSummary.successCount} record(s).
+                    </p>
+                    {importSummary.errors.length > 0 && (
+                      <div className="max-h-28 overflow-y-auto space-y-1 text-danger">
+                        {importSummary.errors.map((err, i) => (
+                          <p key={i}>{err}</p>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <div className="flex justify-end gap-3 pt-2">
+                  <Button type="button" variant="outline" onClick={() => setImportOpen(false)}>
+                    Close
+                  </Button>
+                  <Button type="submit" isLoading={isImporting} loadingText="Importing CSV..." className="btn-primary">
+                    <Upload className="w-4 h-4 mr-2" /> Upload & Import
+                  </Button>
+                </div>
+              </form>
+            </TabsContent>
+          </Tabs>
         </DialogContent>
       </Dialog>
     </div>

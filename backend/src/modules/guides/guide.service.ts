@@ -1,4 +1,5 @@
 import prisma from '../../config/database';
+import { requireInstitutionId } from '../../lib/tenant-context';
 import * as auditService from '../audit/audit.service';
 import * as notificationService from '../notifications/notification.service';
 import { AuditAction, Role } from '@prisma/client';
@@ -33,6 +34,7 @@ export const assignGuide = async (data: { projectId: string; facultyProfileId: s
   } else {
     assignment = await prisma.guideAssignment.create({
       data: {
+        institutionId: requireInstitutionId(),
         projectId: data.projectId,
         facultyProfileId: data.facultyProfileId,
         assignedById,
@@ -120,6 +122,7 @@ export const getAvailableGuides = async () => {
     if (!profile && defaultDept) {
       profile = await prisma.facultyProfile.create({
         data: {
+          institutionId: requireInstitutionId(),
           userId: user.id,
           facultyId: `FAC-${user.name.replace(/\s+/g, '').toUpperCase().slice(0, 6)}`,
           departmentId: defaultDept.id,

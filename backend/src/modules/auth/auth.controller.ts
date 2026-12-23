@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { authService } from './auth.service';
-import { loginSchema, registerSchema, changePasswordSchema } from './auth.schema';
+import { loginSchema, registerSchema, changePasswordSchema, forgotPasswordSchema, resetPasswordSchema } from './auth.schema';
 
 export const authController = {
   loginHandler: async (req: Request, res: Response, next: NextFunction) => {
@@ -31,10 +31,32 @@ export const authController = {
     }
   },
 
-  logoutHandler: async (_req: Request, res: Response) => {
+  logoutHandler: async (req: Request, res: Response) => {
+    const refreshToken = req.cookies?.refresh_token || req.body?.refreshToken;
+    await authService.logout(refreshToken);
     res.clearCookie('access_token');
     res.clearCookie('refresh_token');
     res.status(204).send();
+  },
+
+  forgotPasswordHandler: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const data = forgotPasswordSchema.parse(req.body);
+      const result = await authService.forgotPassword(data.email);
+      res.json(result);
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  resetPasswordHandler: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const data = resetPasswordSchema.parse(req.body);
+      const result = await authService.resetPassword(data.token, data.newPassword);
+      res.json(result);
+    } catch (error) {
+      next(error);
+    }
   },
 
   refreshHandler: async (req: Request, res: Response, next: NextFunction) => {

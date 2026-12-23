@@ -42,10 +42,9 @@ export const sendMessage = async (req: AuthRequest, res: Response) => {
   const { content } = req.body;
   const message = await chatService.sendMessage(conversationId, senderId, content, senderRole);
 
-  const { getIO, emitToUser } = await import('../../config/socket');
+  const { emitToConversation, emitToUser } = await import('../../config/socket');
   try {
-    const io = getIO();
-    io.to(`conversation:${conversationId}`).emit('chat:message', message);
+    emitToConversation(conversationId, 'chat:message', message);
 
     const participantIds = await chatService.getConversationParticipantUserIds(conversationId);
     participantIds.forEach((userId) => {
@@ -72,9 +71,8 @@ export const deleteMessage = async (req: AuthRequest, res: Response) => {
   const data = await chatService.softDeleteMessage(messageId, userId);
 
   try {
-    const { getIO } = await import('../../config/socket');
-    const io = getIO();
-    io.to(`conversation:${data.conversationId}`).emit('chat:message_deleted', { messageId, conversationId: data.conversationId });
+    const { emitToConversation } = await import('../../config/socket');
+    emitToConversation(data.conversationId, 'chat:message_deleted', { messageId, conversationId: data.conversationId });
   } catch (_) {}
 
   sendSuccess(res, data, 'Message deleted');

@@ -1,4 +1,5 @@
 import prisma from '../../config/database';
+import { requireInstitutionId } from '../../lib/tenant-context';
 import { NotFoundError } from '../../shared/errors';
 import { createAuditLog } from '../audit/audit.service';
 import { sendNotification } from '../notifications/notification.service';
@@ -166,6 +167,7 @@ export const reviewService = {
       if (!defaultTemplate) {
         defaultTemplate = await prisma.reviewStageTemplate.create({
           data: {
+            institutionId: requireInstitutionId(),
             name: cleanData.name || 'Default Stage Template',
             type: cleanData.type,
             order: cleanData.order || 1,

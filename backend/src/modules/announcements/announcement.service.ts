@@ -2,10 +2,12 @@ import { Role } from '@prisma/client';
 import prisma from '../../config/database';
 import { sendNotification } from '../notifications/notification.service';
 import { broadcastEvent } from '../../config/socket';
+import { requireInstitutionId } from '../../lib/tenant-context';
 
 export const createAnnouncement = async (data: any, createdById: string) => {
   const announcement = await prisma.announcement.create({
     data: {
+      institutionId: requireInstitutionId(),
       title: data.title,
       content: data.content,
       createdById,

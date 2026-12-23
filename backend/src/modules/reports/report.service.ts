@@ -2,10 +2,12 @@ import prisma from '../../config/database';
 import PDFDocument from 'pdfkit';
 import ExcelJS from 'exceljs';
 import cache from '../../lib/cache';
+import { getCurrentInstitutionId } from '../../lib/tenant-context';
 
 export const reportService = {
   async getDeptSummaryData(semesterId?: string, departmentId?: string): Promise<{ totalProjects: number, byStatus: Record<string, number>, byDomain: Record<string, number>, guideAssigned: number }> {
-    const cacheKey = `dept-summary:${semesterId ?? 'all'}:${departmentId ?? 'all'}`;
+    const tenantKey = getCurrentInstitutionId() ?? 'global';
+    const cacheKey = `dept-summary:${tenantKey}:${semesterId ?? 'all'}:${departmentId ?? 'all'}`;
     const cached = cache.get<any>(cacheKey);
     if (cached) return cached;
 

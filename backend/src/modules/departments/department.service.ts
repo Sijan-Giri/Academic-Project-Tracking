@@ -1,7 +1,8 @@
-import prisma from '../../config/database';
+import prisma, { basePrisma } from '../../config/database';
 import { createAuditLog } from '../audit/audit.service';
 import { AuditAction } from '@prisma/client';
-import { ConflictError, NotFoundError } from '../../shared/errors';
+import { ConflictError, ForbiddenError, NotFoundError } from '../../shared/errors';
+import { requireInstitutionId } from '../../lib/tenant-context';
 
 // Departments are soft-deleted (isActive = false), but `name` and `code` are
 // still UNIQUE in the database. These helpers make deleted rows not block reuse.
@@ -40,6 +41,21 @@ export const getDepartmentById = async (id: string) => {
 };
 
 export const createDepartment = async (data: any, userId?: string) => {
+  const institutionId = requireInstitutionId();
+  const [institution, activeCount] = await Promise.all([
+    (basePrisma.institution as any).findUnique({
+      where: { id: institutionId },
+      select: { maxDepartments: true, plan: true },
+    }),
+    prisma.department.count({ where: { isActive: true } }),
+  ]);
+
+  if (institution && activeCount >= (institution.maxDepartments ?? 3)) {
+    throw new ForbiddenError(
+      `Department limit reached (${institution.maxDepartments}) for your ${institution.plan} plan. Upgrade in Billing & Plan to add more departments.`
+    );
+  }
+
   const conflicts = await findConflicts(data.name, data.code);
 
   const active = conflicts.find((d) => d.isActive);

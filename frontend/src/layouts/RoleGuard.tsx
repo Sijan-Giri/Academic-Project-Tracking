@@ -4,6 +4,7 @@ import { useAuthStore } from '@/store';
 import type { Role } from '@/types';
 import { refreshToken, getMe } from '@/api/auth.api';
 import { handleSessionExpired } from '@/api/client';
+import { setActiveInstitutionSlug } from '@/lib/tenant';
 
 interface RoleGuardProps {
   allowedRoles?: Role[];
@@ -41,6 +42,9 @@ export default function RoleGuard({ allowedRoles }: RoleGuardProps) {
 
         if (isMounted) {
           if (userObj && userObj.id) {
+            if (userObj.institution?.slug) {
+              setActiveInstitutionSlug(userObj.institution.slug);
+            }
             setAuth(userObj, newAccessToken);
           } else {
             handleSessionExpired();

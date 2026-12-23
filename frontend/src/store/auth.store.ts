@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { User } from '@/types';
 import { queryClient } from '@/lib';
+import { setActiveInstitutionSlug } from '@/lib/tenant';
 
 interface AuthState {
   user: User | null;
@@ -27,6 +28,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   setAccessToken: (accessToken) => set({ accessToken }),
   setLoading: (isLoading) => set({ isLoading }),
   clearAuth: () => {
+    setActiveInstitutionSlug(null);
     queryClient.clear();
     set({ user: null, accessToken: null, isAuthenticated: false, isLoading: false });
   },

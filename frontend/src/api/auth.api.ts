@@ -41,3 +41,13 @@ export const updateProfile = async (data: any) => {
   const res = await api.put('/users/profile', data);
   return res.data;
 };
+
+export const forgotPassword = async (email: string) => {
+  const res = await api.post<{ message: string; devResetUrl?: string }>('/auth/forgot-password', { email });
+  return res.data;
+};
+
+export const resetPassword = async (token: string, newPassword: string) => {
+  const res = await api.post<{ message: string }>('/auth/reset-password', { token, newPassword });
+  return res.data;
+};

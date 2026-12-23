@@ -30,6 +30,7 @@ export function useUsers(params?: Record<string, unknown>) {
     mutationFn: createUser,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
+      queryClient.invalidateQueries({ queryKey: ['institution-billing'] });
       toast.success('User created successfully!');
     },
     onError: (err: any) => {
@@ -53,7 +54,8 @@ export function useUsers(params?: Record<string, unknown>) {
     mutationFn: deleteUser,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
-      toast.success('User deleted successfully!');
+      queryClient.invalidateQueries({ queryKey: ['institution-billing'] });
+      toast.success('User removed successfully!');
     },
     onError: (err: any) => {
       toast.error(err?.response?.data?.message || 'Failed to delete user');
@@ -65,6 +67,7 @@ export function useUsers(params?: Record<string, unknown>) {
       isActive ? deactivateUser(id) : activateUser(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
+      queryClient.invalidateQueries({ queryKey: ['institution-billing'] });
       toast.success('User status updated!');
     },
     onError: (err: any) => {

@@ -19,6 +19,9 @@ const envSchema = z.object({
   SMTP_FROM: z.string().default('noreply@apts.edu'),
   UPLOAD_DIR: z.string().default('uploads'),
   MAX_FILE_SIZE: z.coerce.number().default(52428800),
+  FRONTEND_URL: z.string().default('http://localhost:5173'),
+  KHALTI_BASE_URL: z.string().default('https://dev.khalti.com/api/v2'),
+  KHALTI_SECRET_KEY: z.string().optional(),
 });
 
 export const env = envSchema.parse(process.env);

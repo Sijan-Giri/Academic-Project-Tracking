@@ -28,3 +28,12 @@ export const changePasswordSchema = z.object({
   oldPassword: data.oldPassword || data.currentPassword || '',
   newPassword: data.newPassword,
 }));
+
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().email('Please enter a valid email address').toLowerCase(),
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().trim().min(16, 'Invalid or expired reset token'),
+  newPassword: z.string().min(6, 'Password must be at least 6 characters'),
+});

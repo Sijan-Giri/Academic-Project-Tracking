@@ -2,23 +2,26 @@ import { Server as HttpServer } from 'http';
 import { Server, Socket } from 'socket.io';
 import jwt from 'jsonwebtoken';
 import { env } from './env';
+import { getCurrentInstitutionId, runWithTenant } from '../lib/tenant-context';
 
 interface AuthenticatedSocket extends Socket {
   userId?: string;
   role?: string;
+  institutionId?: string;
 }
 
 let io: Server | null = null;
+
+const scopedRoom = (institutionId: string | undefined, suffix: string) =>
+  institutionId ? `inst:${institutionId}:${suffix}` : suffix;
 
 export const initSocket = (httpServer: HttpServer): Server => {
   const allowedOrigins = (env.CORSORIGIN || 'http://localhost:5173').split(',').map(o => o.trim());
 
   io = new Server(httpServer, {
-    
-    pingInterval: 20_000,   
-    pingTimeout: 10_000,    
-    
-    maxHttpBufferSize: 1e6, 
+    pingInterval: 20_000,
+    pingTimeout: 10_000,
+    maxHttpBufferSize: 1e6,
     cors: {
       origin: (origin, callback) => {
         if (!origin) return callback(null, true);
@@ -48,9 +51,17 @@ export const initSocket = (httpServer: HttpServer): Server => {
         return next(new Error('Authentication token required'));
       }
 
-      const decoded = jwt.verify(token, env.JWT_ACCESS_SECRET) as { userId: string; role: string };
+      const decoded = jwt.verify(token, env.JWT_ACCESS_SECRET) as {
+        userId: string;
+        role: string;
+        institutionId?: string;
+      };
+      if (!decoded.institutionId) {
+        return next(new Error('Invalid socket authentication token: missing institution'));
+      }
       socket.userId = decoded.userId;
       socket.role = decoded.role;
+      socket.institutionId = decoded.institutionId;
       next();
     } catch (err) {
       next(new Error('Invalid socket authentication token'));
@@ -62,24 +73,24 @@ export const initSocket = (httpServer: HttpServer): Server => {
       socket.join(`user:${socket.userId}`);
     }
 
-    if (socket.role) {
-      socket.join(`role:${socket.role}`);
+    if (socket.role && socket.institutionId) {
+      socket.join(scopedRoom(socket.institutionId, `role:${socket.role}`));
     }
 
     socket.on('join:team', (teamId: string) => {
-      if (teamId) {
-        socket.join(`team:${teamId}`);
+      if (teamId && socket.institutionId) {
+        socket.join(scopedRoom(socket.institutionId, `team:${teamId}`));
       }
     });
 
     socket.on('leave:team', (teamId: string) => {
-      if (teamId) {
-        socket.leave(`team:${teamId}`);
+      if (teamId && socket.institutionId) {
+        socket.leave(scopedRoom(socket.institutionId, `team:${teamId}`));
       }
     });
 
     socket.on('join:conversation', async (conversationId: string) => {
-      if (!socket.userId) {
+      if (!socket.userId || !socket.institutionId) {
         socket.emit('chat:error', { code: 'UNAUTHORIZED', message: 'Not authenticated' });
         return;
       }
@@ -97,7 +108,9 @@ export const initSocket = (httpServer: HttpServer): Server => {
 
       try {
         const { isParticipant } = await import('../modules/chat/chat.service');
-        const allowed = await isParticipant(conversationId, socket.userId);
+        const allowed = await runWithTenant({ institutionId: socket.institutionId }, () =>
+          isParticipant(conversationId, socket.userId!)
+        );
 
         if (!allowed) {
           socket.emit('chat:error', { code: 'FORBIDDEN', message: 'Not a participant in this conversation' });
@@ -105,7 +118,7 @@ export const initSocket = (httpServer: HttpServer): Server => {
           return;
         }
 
-        socket.join(`conversation:${conversationId}`);
+        socket.join(scopedRoom(socket.institutionId, `conversation:${conversationId}`));
       } catch (err: any) {
         socket.emit('chat:error', { code: 'INTERNAL_ERROR', message: 'Failed to join conversation' });
         console.error(`[Socket] join:conversation error for user ${socket.userId}:`, err?.message);
@@ -113,8 +126,8 @@ export const initSocket = (httpServer: HttpServer): Server => {
     });
 
     socket.on('leave:conversation', (conversationId: string) => {
-      if (conversationId) {
-        socket.leave(`conversation:${conversationId}`);
+      if (conversationId && socket.institutionId) {
+        socket.leave(scopedRoom(socket.institutionId, `conversation:${conversationId}`));
       }
     });
   });
@@ -135,24 +148,37 @@ export const emitToUser = (userId: string, event: string, data: any) => {
   io.to(`user:${userId}`).emit(event, data);
 };
 
-export const emitToRole = (role: string, event: string, data: any) => {
+export const emitToRole = (role: string, event: string, data: any, institutionId?: string) => {
   if (!io) return;
-  io.to(`role:${role}`).emit(event, data);
+  const instId = institutionId || getCurrentInstitutionId();
+  if (!instId) return;
+  io.to(scopedRoom(instId, `role:${role}`)).emit(event, data);
 };
 
-export const emitToTeam = (teamId: string, event: string, data: any) => {
+export const emitToTeam = (teamId: string, event: string, data: any, institutionId?: string) => {
   if (!io) return;
-  io.to(`team:${teamId}`).emit(event, data);
+  const instId = institutionId || getCurrentInstitutionId();
+  if (!instId) return;
+  io.to(scopedRoom(instId, `team:${teamId}`)).emit(event, data);
 };
 
-// Targeted broadcast — emits to a specific room or falls back to a semantic channel.
-// For project events, the caller should pass the relevant room identifier.
-export const broadcastEvent = (event: string, data: any, room?: string) => {
+export const emitToConversation = (conversationId: string, event: string, data: any, institutionId?: string) => {
   if (!io) return;
+  const instId = institutionId || getCurrentInstitutionId();
+  if (!instId) return;
+  io.to(scopedRoom(instId, `conversation:${conversationId}`)).emit(event, data);
+};
+
+export const broadcastEvent = (event: string, data: any, room?: string, institutionId?: string) => {
+  if (!io) return;
+  const instId = institutionId || getCurrentInstitutionId();
+  if (!instId) return;
   if (room) {
-    io.to(room).emit(event, data);
+    const targetRoom = room.startsWith('inst:') || room.startsWith('user:') ? room : scopedRoom(instId, room);
+    io.to(targetRoom).emit(event, data);
   } else {
-    // Fallback: emit to coordinator and admin roles only (not every user)
-    io.to('role:COORDINATOR').to('role:ADMIN').emit(event, data);
+    io.to(scopedRoom(instId, 'role:COORDINATOR'))
+      .to(scopedRoom(instId, 'role:ADMIN'))
+      .emit(event, data);
   }
 };

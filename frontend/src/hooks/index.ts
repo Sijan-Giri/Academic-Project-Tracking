@@ -5,6 +5,10 @@ export * from './useBoolean';
 export * from './useDocumentTitle';
 export * from './useLogin';
 export * from './useRegister';
+export * from './useInstitution';
+export * from './useRegisterInstitution';
+export * from './useBilling';
+export * from './useSuperAdmin';
 export * from './useProfile';
 
 export * from './useDepartments';

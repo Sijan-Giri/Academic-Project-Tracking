@@ -12,6 +12,8 @@ import {
   Bell,
   UserCircle2,
   Megaphone,
+  CreditCard,
+  Shield,
 } from 'lucide-react';
 import type { Role } from '@/types';
 
@@ -23,6 +25,7 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
+  { label: 'Platform Console', icon: Shield, path: '/super-admin', roles: ['SUPER_ADMIN'] },
   { label: 'Dashboard', icon: LayoutDashboard, path: '/dashboard', roles: ['ADMIN', 'COORDINATOR', 'FACULTY', 'PANEL', 'STUDENT'] },
   { label: 'Departments', icon: Building2, path: '/admin/departments', roles: ['ADMIN'] },
   { label: 'Academic Years', icon: Calendar, path: '/admin/academic-years', roles: ['ADMIN'] },
@@ -50,6 +53,7 @@ export const NAV_ITEMS: NavItem[] = [
 
   { label: 'Notifications', icon: Bell, path: '/notifications', roles: ['FACULTY', 'PANEL', 'STUDENT'] },
   { label: 'Reports', icon: FileText, path: '/reports', roles: ['ADMIN', 'COORDINATOR'] },
+  { label: 'Billing & Plan', icon: CreditCard, path: '/admin/billing', roles: ['ADMIN'] },
   { label: 'Settings', icon: Settings, path: '/admin/settings', roles: ['ADMIN'] },
   { label: 'Audit Log', icon: ClipboardList, path: '/admin/audit', roles: ['ADMIN'] },
 ];

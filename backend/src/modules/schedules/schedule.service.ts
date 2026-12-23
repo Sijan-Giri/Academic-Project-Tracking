@@ -1,4 +1,5 @@
 import prisma from '../../config/database';
+import { requireInstitutionId } from '../../lib/tenant-context';
 import { AuditAction } from '@prisma/client';
 import { NotFoundError } from '../../shared/errors';
 import { createAuditLog } from '../audit/audit.service';
@@ -114,7 +115,7 @@ export const scheduleService = {
 
   async addPanelMember(scheduleId: string, facultyProfileId: string) {
     const assignment = await prisma.panelAssignment.create({
-      data: { scheduleId, facultyProfileId },
+      data: { institutionId: requireInstitutionId(), scheduleId, facultyProfileId },
       include: { facultyProfile: { include: { user: true } } }
     });
 

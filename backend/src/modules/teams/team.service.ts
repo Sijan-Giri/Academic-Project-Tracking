@@ -4,6 +4,7 @@ import * as auditService from '../audit/audit.service';
 import * as notificationService from '../notifications/notification.service';
 import { TeamStatus, AuditAction, Role } from '@prisma/client';
 import { emitToUser, broadcastEvent } from '../../config/socket';
+import { requireInstitutionId } from '../../lib/tenant-context';
 
 export const createTeam = async (data: { name: string; semesterId?: string }, userId: string) => {
   const profile = await prisma.studentProfile.findUnique({ where: { userId } });
@@ -47,11 +48,13 @@ export const createTeam = async (data: { name: string; semesterId?: string }, us
   const team = await prisma.team.create({
     data: {
       name: data.name,
+      institutionId: requireInstitutionId(),
       semesterId: targetSemesterId,
       status: TeamStatus.PENDING,
       members: {
         create: {
           studentProfileId: profile.id,
+          institutionId: requireInstitutionId(),
           isLeader: true,
         },
       },
@@ -148,7 +151,7 @@ export const inviteMember = async (teamId: string, studentIdRollNumber: string, 
   if (!team) throw new NotFoundError('Team not found');
   if (team.status === TeamStatus.REJECTED) throw new ValidationError('Cannot modify members of a rejected team');
 
-  const invitedStudent = await prisma.studentProfile.findUnique({
+  const invitedStudent = await prisma.studentProfile.findFirst({
     where: { studentId: studentIdRollNumber },
     include: { user: true },
   });
@@ -180,6 +183,7 @@ export const inviteMember = async (teamId: string, studentIdRollNumber: string, 
     create: {
       teamId,
       studentProfileId: invitedStudent.id,
+      institutionId: requireInstitutionId(),
       invitedById: profile.id,
       status: 'PENDING',
     },
@@ -235,7 +239,7 @@ export const acceptInvitation = async (invitationId: string, userId: string) => 
       data: { status: 'ACCEPTED', respondedAt: new Date() },
     }),
     prisma.teamMember.create({
-      data: { teamId: invitation.teamId, studentProfileId: profile.id, isLeader: false },
+      data: { institutionId: requireInstitutionId(), teamId: invitation.teamId, studentProfileId: profile.id, isLeader: false },
     }),
     prisma.team.update({
       where: { id: invitation.teamId },

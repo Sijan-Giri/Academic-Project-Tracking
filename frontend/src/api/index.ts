@@ -18,3 +18,5 @@ export * from './announcements.api';
 export * from './reports.api';
 export * from './settings.api';
 export * from './chat.api';
+export * from './institutions.api';
+export * from './super-admin.api';

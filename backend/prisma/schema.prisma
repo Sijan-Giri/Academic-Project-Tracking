@@ -8,7 +8,105 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+enum InstitutionStatus {
+  TRIAL
+  ACTIVE
+  SUSPENDED
+  CANCELLED
+}
+
+enum PlanTier {
+  FREE
+  BASIC
+  PRO
+  ENTERPRISE
+}
+
+enum PaymentGateway {
+  KHALTI
+  ESEWA
+  FONEPAY
+  BANK_TRANSFER
+  MANUAL
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+// A college/university tenant. Every tenant-owned row references one institution.
+model Institution {
+  id                 String            @id @default(uuid())
+  name               String
+  slug               String            @unique
+  customDomain       String?           @unique
+  logoUrl            String?
+  contactEmail       String?
+  status             InstitutionStatus @default(TRIAL)
+  plan               PlanTier          @default(FREE)
+  trialEndsAt        DateTime?
+  billingCycleEndsAt DateTime?
+  maxStudents        Int               @default(100)
+  maxDepartments     Int               @default(3)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  subscriptionPayments SubscriptionPayment[]
+
+  users                     User[]
+  departments               Department[]
+  academicYears             AcademicYear[]
+  batches                   Batch[]
+  semesters                 Semester[]
+  studentProfiles           StudentProfile[]
+  facultyProfiles           FacultyProfile[]
+  teams                     Team[]
+  teamMembers               TeamMember[]
+  teamInvitations           TeamInvitation[]
+  projects                  Project[]
+  guideAssignments          GuideAssignment[]
+  reviewStageTemplates      ReviewStageTemplate[]
+  reviewStages              ReviewStage[]
+  reviewSchedules           ReviewSchedule[]
+  panelAssignments          PanelAssignment[]
+  evaluationCriteria        EvaluationCriteria[]
+  evaluations               Evaluation[]
+  evaluationScores          EvaluationScore[]
+  milestones                Milestone[]
+  submissions               Submission[]
+  files                     File[]
+  notifications             Notification[]
+  announcements             Announcement[]
+  auditLogs                 AuditLog[]
+  settings                  Settings[]
+  conversations             Conversation[]
+  conversationParticipants  ConversationParticipant[]
+  messages                  Message[]
+}
+
+model SubscriptionPayment {
+  id            String         @id @default(uuid())
+  institutionId String
+  institution   Institution    @relation(fields: [institutionId], references: [id])
+  plan          PlanTier
+  amountNpr     Int
+  gateway       PaymentGateway
+  status        PaymentStatus  @default(COMPLETED)
+  referenceId   String?
+  notes         String?
+  periodStart   DateTime       @default(now())
+  periodEnd     DateTime
+  createdAt     DateTime       @default(now())
+
+  @@index([institutionId])
+  @@index([createdAt(sort: Desc)])
+}
+
 enum Role {
+  SUPER_ADMIN
   ADMIN
   COORDINATOR
   FACULTY
@@ -79,6 +177,8 @@ enum AuditAction {
 
 model User {
   id        String   @id @default(uuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
   email     String   @unique
   password  String
   name      String
@@ -99,12 +199,48 @@ model User {
   teamsApproved            Team[]                    @relation("ApprovedBy")
   conversationParticipants ConversationParticipant[]
   sentMessages             Message[]
+  refreshTokens            RefreshToken[]
+  passwordResetTokens      PasswordResetToken[]
+
+  @@index([institutionId])
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 model Department {
   id          String   @id @default(uuid())
-  name        String   @unique
-  code        String   @unique
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
+  name        String
+  code        String
   description String?
   hodId       String?
   isActive    Boolean  @default(true)
@@ -113,10 +249,16 @@ model Department {
   batches         Batch[]
   facultyProfiles FacultyProfile[]
   reviewStages    ReviewStage[]
+
+  @@unique([institutionId, name])
+  @@unique([institutionId, code])
+  @@index([institutionId])
 }
 
 model AcademicYear {
   id        String   @id @default(uuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
   startYear Int
   endYear   Int
   label     String
@@ -124,10 +266,14 @@ model AcademicYear {
   createdAt DateTime @default(now())
 
   batches Batch[]
+
+  @@index([institutionId])
 }
 
 model Batch {
   id             String  @id @default(uuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
   departmentId   String
   academicYearId String
   name           String
@@ -139,10 +285,14 @@ model Batch {
   studentProfiles StudentProfile[]
 
   @@unique([departmentId, academicYearId])
+
+  @@index([institutionId])
 }
 
 model Semester {
   id        String   @id @default(uuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
   batchId   String
   number    Int
   name      String
@@ -157,12 +307,16 @@ model Semester {
   teams        Team[]
 
   @@index([batchId])
+
+  @@index([institutionId])
 }
 
 model StudentProfile {
   id                String  @id @default(uuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
   userId            String  @unique
-  studentId         String  @unique
+  studentId         String
   batchId           String
   currentSemesterId String?
   phone             String?
@@ -175,12 +329,17 @@ model StudentProfile {
 
   @@index([batchId])
   @@index([currentSemesterId])
+
+  @@unique([institutionId, studentId])
+  @@index([institutionId])
 }
 
 model FacultyProfile {
   id             String  @id @default(uuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
   userId         String  @unique
-  facultyId      String  @unique
+  facultyId      String
   departmentId   String
   designation    String?
   specialization String?
@@ -193,10 +352,15 @@ model FacultyProfile {
   evaluations      Evaluation[]
 
   @@index([departmentId])
+
+  @@unique([institutionId, facultyId])
+  @@index([institutionId])
 }
 
 model Team {
   id              String     @id @default(uuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
   name            String
   semesterId      String
   status          TeamStatus @default(PENDING)
@@ -214,10 +378,14 @@ model Team {
   @@index([semesterId])
   @@index([status])
   @@index([semesterId, status])
+
+  @@index([institutionId])
 }
 
 model TeamMember {
   id               String  @id @default(uuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
   teamId           String
   studentProfileId String
   isLeader         Boolean @default(false)
@@ -227,6 +395,8 @@ model TeamMember {
 
   @@unique([teamId, studentProfileId])
   @@index([studentProfileId])
+
+  @@index([institutionId])
 }
 
 enum InvitationStatus {
@@ -237,6 +407,8 @@ enum InvitationStatus {
 
 model TeamInvitation {
   id               String           @id @default(uuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
   teamId           String
   studentProfileId String
   invitedById      String
@@ -252,10 +424,14 @@ model TeamInvitation {
   @@unique([teamId, studentProfileId])
   @@index([studentProfileId])
   @@index([invitedById])
+
+  @@index([institutionId])
 }
 
 model Project {
   id              String        @id @default(uuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
   title           String
   abstract        String?
   domain          String?
@@ -279,10 +455,14 @@ model Project {
   @@index([semesterId])
   @@index([status])
   @@index([semesterId, status])
+
+  @@index([institutionId])
 }
 
 model GuideAssignment {
   id               String   @id @default(uuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
   projectId        String   @unique
   facultyProfileId String
   assignedById     String
@@ -295,20 +475,28 @@ model GuideAssignment {
 
   @@index([facultyProfileId])
   @@index([facultyProfileId, isActive])
+
+  @@index([institutionId])
 }
 
 model ReviewStageTemplate {
   id           String          @id @default(uuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
   name         String
   type         ReviewStageType
   description  String?
   order        Int
   isDefault    Boolean         @default(false)
   departmentId String?
+
+  @@index([institutionId])
 }
 
 model ReviewStage {
   id           String          @id @default(uuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
   templateId   String
   semesterId   String
   departmentId String
@@ -327,10 +515,14 @@ model ReviewStage {
   @@index([semesterId])
   @@index([departmentId])
   @@index([semesterId, departmentId])
+
+  @@index([institutionId])
 }
 
 model ReviewSchedule {
   id            String       @id @default(uuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
   reviewStageId String
   projectId     String
   scheduledAt   DateTime
@@ -346,10 +538,14 @@ model ReviewSchedule {
   @@index([projectId])
   @@index([reviewStageId])
   @@index([scheduledAt])
+
+  @@index([institutionId])
 }
 
 model PanelAssignment {
   id               String   @id @default(uuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
   scheduleId       String
   facultyProfileId String
   isPresent        Boolean?
@@ -358,10 +554,14 @@ model PanelAssignment {
   facultyProfile FacultyProfile @relation(fields: [facultyProfileId], references: [id])
 
   @@unique([scheduleId, facultyProfileId])
+
+  @@index([institutionId])
 }
 
 model EvaluationCriteria {
   id            String  @id @default(uuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
   reviewStageId String
   name          String
   description   String?
@@ -372,6 +572,8 @@ model EvaluationCriteria {
   scores      EvaluationScore[]
 
   @@index([reviewStageId])
+
+  @@index([institutionId])
 }
 
 // NOTE: DB-level marks lock should be enforced by a trigger.
@@ -387,6 +589,8 @@ model EvaluationCriteria {
 
 model Evaluation {
   id            String    @id @default(uuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
   projectId     String
   reviewStageId String
   evaluatorId   String
@@ -409,10 +613,14 @@ model Evaluation {
   @@index([projectId])
   @@index([evaluatorId])
   @@map("evaluations")
+
+  @@index([institutionId])
 }
 
 model EvaluationScore {
   id           String  @id @default(uuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
   evaluationId String
   criteriaId   String
   marks        Decimal
@@ -423,10 +631,14 @@ model EvaluationScore {
 
   @@unique([evaluationId, criteriaId])
   @@index([criteriaId])
+
+  @@index([institutionId])
 }
 
 model Milestone {
   id                String          @id @default(uuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
   projectId         String
   reviewStageId     String?
   name              String
@@ -444,10 +656,14 @@ model Milestone {
   @@index([status])
   @@index([projectId, status])
   @@index([reviewStageId])
+
+  @@index([institutionId])
 }
 
 model Submission {
   id            String   @id @default(uuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
   milestoneId   String
   submittedById String
   submittedAt   DateTime @default(now())
@@ -460,10 +676,14 @@ model Submission {
 
   @@index([milestoneId])
   @@index([submittedById])
+
+  @@index([institutionId])
 }
 
 model File {
   id           String   @id @default(uuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
   submissionId String?
   projectId    String?
   originalName String
@@ -480,10 +700,14 @@ model File {
   @@index([submissionId])
   @@index([projectId])
   @@index([uploadedById])
+
+  @@index([institutionId])
 }
 
 model Notification {
   id               String           @id @default(uuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
   userId           String
   title            String
   message          String
@@ -497,10 +721,14 @@ model Notification {
   // Most-queried patterns: "my unread notifications" and "my notification feed"
   @@index([userId, isRead])
   @@index([userId, createdAt(sort: Desc)])
+
+  @@index([institutionId])
 }
 
 model Announcement {
   id          String   @id @default(uuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
   title       String
   content     String
   createdById String
@@ -509,10 +737,14 @@ model Announcement {
   createdBy User @relation(fields: [createdById], references: [id])
 
   @@index([createdById])
+
+  @@index([institutionId])
 }
 
 model AuditLog {
   id         String      @id @default(uuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
   userId     String?
   action     AuditAction
   entityType String
@@ -528,19 +760,28 @@ model AuditLog {
   @@index([userId])
   @@index([entityType, entityId])
   @@index([createdAt(sort: Desc)])
+
+  @@index([institutionId])
 }
 
 model Settings {
   id          String   @id @default(uuid())
-  key         String   @unique
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
+  key         String
   value       String
   description String?
   updatedById String?
   updatedAt   DateTime @updatedAt
+
+  @@unique([institutionId, key])
+  @@index([institutionId])
 }
 
 model Conversation {
   id            String    @id @default(uuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
   createdAt     DateTime  @default(now())
   lastMessageAt DateTime?
 
@@ -548,10 +789,14 @@ model Conversation {
   messages     Message[]
 
   @@index([lastMessageAt(sort: Desc)])
+
+  @@index([institutionId])
 }
 
 model ConversationParticipant {
   id             String    @id @default(uuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
   conversationId String
   userId         String
   lastReadAt     DateTime?
@@ -562,10 +807,14 @@ model ConversationParticipant {
   @@unique([conversationId, userId])
   @@index([userId])
   @@index([conversationId])
+
+  @@index([institutionId])
 }
 
 model Message {
   id             String   @id @default(uuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id])
   conversationId String
   senderId       String
   content        String
@@ -578,4 +827,6 @@ model Message {
 
   @@index([conversationId, createdAt(sort: Desc)])
   @@index([senderId])
+
+  @@index([institutionId])
 }

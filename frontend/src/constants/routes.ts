@@ -1,8 +1,14 @@
 
 export const ROUTES = {
   
+  HOME: '/',
   LOGIN: '/login',
   REGISTER: '/register',
+  REGISTER_INSTITUTION: '/register-institution',
+  GET_STARTED: '/get-started',
+  FORGOT_PASSWORD: '/forgot-password',
+  RESET_PASSWORD: '/reset-password',
+  SUPER_ADMIN: '/super-admin',
 
   DASHBOARD: '/dashboard',
   PROFILE: '/profile',
@@ -38,5 +44,6 @@ export const ROUTES = {
   ADMIN_USERS: '/admin/users',
   ADMIN_REVIEW_TEMPLATES: '/admin/review-templates',
   ADMIN_SETTINGS: '/admin/settings',
+  ADMIN_BILLING: '/admin/billing',
   ADMIN_AUDIT: '/admin/audit',
 } as const;
